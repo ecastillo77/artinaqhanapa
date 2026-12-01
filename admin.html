@@ -179,6 +179,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       <button type="button" role="tab" data-tab="obras" aria-selected="true">Obras<span class="cuenta" id="n-obras"></span></button>
       <button type="button" role="tab" data-tab="artistas" aria-selected="false">Artistas<span class="cuenta" id="n-artistas"></span></button>
       <button type="button" role="tab" data-tab="exposiciones" aria-selected="false">Exposiciones<span class="cuenta" id="n-expos"></span></button>
+      <button type="button" role="tab" data-tab="agenda" aria-selected="false">Agenda cultural<span class="cuenta" id="n-eventos"></span></button>
       <button type="button" role="tab" data-tab="colectivo" aria-selected="false">Colectivo y ventas</button>
     </div>
   </nav>
@@ -219,6 +220,18 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     <div id="ficha-expo"></div>
   </section>
 
+  <!-- Agenda cultural -->
+  <section class="envoltura editor" id="tab-agenda" hidden>
+    <aside class="lista">
+      <div class="lista-cab">
+        <input type="text" id="buscar-evento" placeholder="Buscar evento" aria-label="Buscar evento">
+        <button class="boton chico principal" type="button" id="nuevo-evento">+ Nuevo</button>
+      </div>
+      <ul id="lista-eventos"></ul>
+    </aside>
+    <div id="ficha-evento"></div>
+  </section>
+
   <!-- Colectivo -->
   <section class="envoltura" id="tab-colectivo" hidden style="padding-block:1.5rem 4rem">
     <div class="ficha" style="max-width:860px">
@@ -249,7 +262,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let token = "", datos = null, original = "", baseSha = "", datosSha = "", tab = "obras";
-  let selObra = null, selArtista = null, selExpo = null;
+  let selObra = null, selArtista = null, selExpo = null, selEvento = null;
   const pendientes = new Map();   // ruta -> { b64, url }
   const borrar = new Set();       // rutas de fotos a eliminar del repositorio
   const archivosOriginales = new Set();
@@ -323,7 +336,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     baseSha = ref.object.sha;
     const arch = await gh(`/contents/datos.json?ref=${baseSha}`);
     datos = JSON.parse(b64aTexto(arch.content)); datosSha = arch.sha;
-    datos.colectivo ??= {}; datos.ventas ??= {}; datos.artistas ??= []; datos.obras ??= []; datos.exposiciones ??= [];
+    datos.colectivo ??= {}; datos.ventas ??= {}; datos.artistas ??= []; datos.obras ??= []; datos.exposiciones ??= []; datos.eventos ??= [];
     datos.artistas = datos.artistas.filter(a => a.nombre || a.foto || a.descripcion);   // quita la ficha vacía de ejemplo
     original = JSON.stringify(datos);
     pendientes.clear(); borrar.clear(); archivosOriginales.clear();
@@ -331,6 +344,8 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     datos.artistas.forEach(a => a.foto && archivosOriginales.add(a.foto));
     datos.exposiciones.forEach(e => e.afiche && archivosOriginales.add(e.afiche));
     selExpo = datos.exposiciones[0]?.id || null;
+    datos.eventos.forEach(e => e.imagen && archivosOriginales.add(e.imagen));
+    selEvento = proximoEvento();
     selObra = datos.obras[0]?.id || null; selArtista = datos.artistas[0]?.id || null;
     $("estado").innerHTML = soloLectura ? `Conectado <b>solo para leer</b>` : `Conectado a <b>${esc(REPO)}</b>`;
     $("aviso-permiso").hidden = !soloLectura;
@@ -344,7 +359,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     $("guardar").disabled = !c;
     $("aviso-cambios").hidden = !c;
     if (c) $("aviso-texto").textContent = "Tienes cambios sin publicar" + (pendientes.size ? ` (incluye ${pendientes.size} foto${pendientes.size > 1 ? "s" : ""} nueva${pendientes.size > 1 ? "s" : ""})` : "") + ". Toca \"Guardar y publicar\" para que aparezcan en la web.";
-    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.length; $("n-expos").textContent = datos.exposiciones.length;
+    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.length; $("n-expos").textContent = datos.exposiciones.length; $("n-eventos").textContent = datos.eventos.length;
   }
   window.addEventListener("beforeunload", (e) => { if (hayCambios()) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -352,11 +367,11 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
     tab = b.dataset.tab;
     document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["obras", "artistas", "exposiciones", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
+    ["obras", "artistas", "exposiciones", "agenda", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
     pintarTodo();
   }));
 
-  function pintarTodo() { pintarObras(); pintarArtistas(); pintarExpos(); pintarColectivo(); marcarCambios(); }
+  function pintarTodo() { pintarObras(); pintarArtistas(); pintarExpos(); pintarEventos(); pintarColectivo(); marcarCambios(); }
 
   // ---------- obras ----------
   const nombreArtista = (id) => datos.artistas.find(a => a.id === id)?.nombre || "";
@@ -650,6 +665,126 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     pintarExpos(); marcarCambios(); $("e-titulo").focus();
   });
 
+  // ---------- agenda cultural ----------
+  const CATEGORIAS = [["artes-visuales", "Artes visuales"], ["musica", "Música"], ["teatro", "Teatro"], ["danza", "Danza"], ["cine", "Cine"],
+    ["literatura", "Literatura"], ["talleres", "Talleres"], ["festividades", "Fiestas y tradiciones"], ["patrimonio", "Museos y patrimonio"], ["otros", "Otros"]];
+  const hoyTexto = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const finDe = (e) => e.fecha_fin || e.fecha_inicio || "";
+  function proximoEvento() { const h = hoyTexto(); return (ordenEventos().find(e => finDe(e) >= h) || datos.eventos[0])?.id || null; }
+  function ordenEventos() { return [...datos.eventos].sort((a, b) => (a.fecha_inicio || "9999").localeCompare(b.fecha_inicio || "9999")); }
+  let filtroEvento = "";
+  function pintarEventos() {
+    const h = hoyTexto(), q = filtroEvento;
+    const lista = ordenEventos().filter(e => !q || [e.titulo, e.lugar, e.organizador].join(" ").toLowerCase().includes(q));
+    const prox = lista.filter(e => !finDe(e) || finDe(e) >= h), pas = lista.filter(e => finDe(e) && finDe(e) < h).reverse();
+    const fila = (e) => `<li><button type="button" class="item" data-evento="${esc(e.id)}" aria-current="${e.id === selEvento}">
+        ${e.imagen ? `<img class="miniatura" src="${esc(srcDe(e.imagen))}" alt="" loading="lazy">` : `<span class="miniatura vacia">${esc(fechaCorta(e.fecha_inicio).split(" ")[0] || "?")}</span>`}
+        <span class="item-texto"><span class="item-titulo">${esc(e.titulo || "Sin título")}${e.publicado === false ? '<span class="etiq">Borrador</span>' : ""}${e.destacado ? '<span class="etiq" style="background:var(--naranja);color:#fff">Destacado</span>' : ""}</span>
+        <span class="item-meta">${esc(fechaCorta(e.fecha_inicio) || "sin fecha")} · ${esc(e.lugar || "sin lugar")}</span></span></button></li>`;
+    $("lista-eventos").innerHTML = (prox.map(fila).join("") + (pas.length ? `<li class="nota" style="padding:.6rem .75rem;background:var(--muro)">Pasados (${pas.length})</li>` + pas.map(fila).join("") : ""))
+      || (datos.eventos.length ? `<li class="nota" style="padding:1rem">Ningún evento coincide.</li>` : `<li class="nota" style="padding:1rem">Aún no hay eventos. Crea el primero con <b>+ Nuevo</b> o carga los de ejemplo.</li>`);
+    pintarFichaEvento();
+  }
+  $("lista-eventos").addEventListener("click", (e) => { const b = e.target.closest("[data-evento]"); if (b) { selEvento = b.dataset.evento; pintarEventos(); irAFicha("ficha-evento"); } });
+  $("buscar-evento").addEventListener("input", (e) => { filtroEvento = e.target.value.trim().toLowerCase(); pintarEventos(); });
+
+  function pintarFichaEvento() {
+    const e = datos.eventos.find(x => x.id === selEvento);
+    const cont = $("ficha-evento");
+    if (!e) {
+      cont.innerHTML = `<div class="vacio">Elige un evento de la lista o crea uno nuevo con <b>+ Nuevo</b>.
+        ${datos.eventos.length ? "" : `<p class="nota" style="margin-top:1rem">Mientras la agenda esté vacía, la web muestra eventos de ejemplo.</p><button class="boton chico" type="button" id="cargar-ejemplos" style="margin-top:.75rem">Copiar los eventos de ejemplo para editarlos</button>`}</div>`;
+      $("cargar-ejemplos")?.addEventListener("click", async () => {
+        try {
+          const ej = await fetch("eventos-ejemplo.json", { cache: "no-cache" }).then(r => r.json());
+          ej.forEach(x => { x.publicado = false; datos.eventos.push(x); });
+          selEvento = proximoEvento(); pintarEventos(); marcarCambios();
+          avisar("Ejemplos copiados como borradores. Corrige los datos y marca «Publicado» en los que sean reales.");
+        } catch (err) { avisar("No se pudieron cargar los ejemplos.", "error"); }
+      });
+      return;
+    }
+    const i = datos.eventos.indexOf(e);
+    const campo = (k, etq, tipo = "text", extra = "") => `<div class="campo"><label for="ev-${k}">${etq}</label><input type="${tipo}" id="ev-${k}" data-campo="${k}" value="${esc(e[k])}" ${extra}></div>`;
+    cont.innerHTML = `
+      <div class="ficha">
+        <div class="ficha-cab">
+          <h2>${esc(e.titulo || "Nuevo evento")}</h2>
+          <div class="acciones">
+            <a class="boton chico" href="calendario.html#evento=${encodeURIComponent(e.id)}" target="_blank" rel="noopener" title="Abre la versión publicada">Ver en la web</a>
+            <button class="boton chico" type="button" id="duplicar-evento" title="Para eventos que se repiten: copia este con otra fecha">Duplicar</button>
+            <button class="boton chico peligro" type="button" id="eliminar-evento">Eliminar</button>
+          </div>
+        </div>
+        <div class="fila">
+          <label class="check"><input type="checkbox" id="ev-publicado" ${e.publicado === false ? "" : "checked"}> Publicado (visible en la agenda)</label>
+          <label class="check"><input type="checkbox" id="ev-destacado" ${e.destacado ? "checked" : ""}> Destacado (sale arriba, en grande)</label>
+        </div>
+        <div class="foto-campo">
+          <div>
+            ${e.imagen ? `<img class="vista-foto" src="${esc(srcDe(e.imagen))}" alt="Afiche">` : `<div class="vista-foto vacia">Sin imagen.<br>La agenda usa el color del tipo de evento.</div>`}
+            <div class="subir" style="margin-top:.6rem"><button class="boton chico" type="button" style="width:100%">${e.imagen ? "Cambiar imagen" : "Subir afiche o foto (opcional)"}</button><input type="file" accept="image/*" id="foto-evento" aria-label="Elegir imagen"></div>
+            ${e.imagen ? `<button class="boton chico" type="button" id="quitar-imagen-evento" style="width:100%;margin-top:.4rem">Quitar imagen</button>` : ""}
+          </div>
+          <div style="display:grid;gap:1rem;min-width:0">
+            ${campo("titulo", "Nombre del evento")}
+            <div class="campo"><label for="ev-categoria">Tipo de evento</label><select id="ev-categoria" data-campo="categoria">${CATEGORIAS.map(([k, n]) => `<option value="${k}" ${(e.categoria || "otros") === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+            <div class="fila">${campo("fecha_inicio", "Fecha", "date")}${campo("fecha_fin", "Hasta (si dura varios días)", "date")}</div>
+            ${campo("hora", "Hora u horario", "text", 'placeholder="19:30  ·  o  ·  Lunes a viernes, 9:00 a 18:00"')}
+            <div class="fila">${campo("lugar", "Lugar", "text", 'placeholder="Teatro Municipal de Tacna"')}${campo("direccion", "Dirección")}</div>
+            ${campo("mapa", "Enlace de Google Maps (opcional)", "url", 'placeholder="Si lo dejas vacío, se busca por el lugar"')}
+            <div class="fila">${campo("precio", "Precio", "text", 'placeholder="Gratis  ·  S/ 20"')}${campo("entradas", "Enlace para comprar entradas (opcional)", "url", 'placeholder="https://teleticket.com.pe/…"')}</div>
+            <div class="fila">${campo("organizador", "Organiza")}${campo("publico", "Público", "text", 'placeholder="Todo público  ·  Familiar  ·  Mayores de 14"')}</div>
+            <div class="campo"><label for="ev-descripcion">Descripción</label><textarea id="ev-descripcion" data-campo="descripcion" rows="4">${esc(e.descripcion)}</textarea></div>
+          </div>
+        </div>
+        <p class="nota">Las exposiciones del colectivo (pestaña Exposiciones) aparecen solas en la agenda: no hace falta repetirlas aquí.</p>
+      </div>`;
+    const refrescarFila = () => {
+      const b = document.querySelector(`[data-evento="${CSS.escape(e.id)}"]`);
+      if (b) { b.querySelector(".item-titulo").textContent = e.titulo || "Sin título"; b.querySelector(".item-meta").textContent = `${fechaCorta(e.fecha_inicio) || "sin fecha"} · ${e.lugar || "sin lugar"}`; }
+      const h = cont.querySelector("h2"); if (h) h.textContent = e.titulo || "Nuevo evento";
+    };
+    cont.querySelectorAll("[data-campo]").forEach(el => el.addEventListener("input", () => {
+      e[el.dataset.campo] = el.value.trim() === "" ? "" : el.value;
+      if (el.dataset.campo === "fecha_fin" && e.fecha_fin && e.fecha_fin <= e.fecha_inicio) { e.fecha_fin = ""; }
+      if (el.dataset.campo === "fecha_inicio" && e.fecha_fin && e.fecha_fin <= e.fecha_inicio) { e.fecha_fin = ""; $("ev-fecha_fin").value = ""; }
+      refrescarFila(); marcarCambios();
+    }));
+    $("ev-publicado").addEventListener("change", (ev) => { if (ev.target.checked) delete e.publicado; else e.publicado = false; pintarEventos(); marcarCambios(); });
+    $("ev-destacado").addEventListener("change", (ev) => { e.destacado = ev.target.checked; pintarEventos(); marcarCambios(); });
+    $("foto-evento").addEventListener("change", async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        const p = await prepararFoto(f);
+        const ruta = `agenda/${slug(e.titulo || e.id)}-${sello()}.jpg`;
+        quitarFoto(e.imagen); pendientes.set(ruta, p); e.imagen = ruta;
+        avisar(`Imagen lista (${p.kb} KB). Se subirá al guardar.`);
+        pintarEventos(); marcarCambios();
+      } catch (err) { avisar(err.message, "error"); }
+    });
+    $("quitar-imagen-evento")?.addEventListener("click", () => { quitarFoto(e.imagen); e.imagen = ""; pintarEventos(); marcarCambios(); });
+    $("duplicar-evento").addEventListener("click", () => {
+      const copia = Object.assign({}, e, { id: nuevoIdEvento(), fecha_inicio: "", fecha_fin: "" });
+      datos.eventos.push(copia); selEvento = copia.id; pintarEventos(); marcarCambios();
+      avisar("Evento duplicado: ponle la nueva fecha."); $("ev-fecha_inicio").focus();
+    });
+    confirmarDoble($("eliminar-evento"), () => {
+      quitarFoto(e.imagen);
+      datos.eventos.splice(i, 1);
+      selEvento = proximoEvento();
+      avisar("Evento eliminado. Se quitará de la agenda al guardar.");
+      pintarEventos(); marcarCambios();
+    });
+  }
+  function nuevoIdEvento() { let n = datos.eventos.length + 1, id; do { id = "evento-" + n++; } while (datos.eventos.some(x => x.id === id)); return id; }
+  $("nuevo-evento").addEventListener("click", () => {
+    const e = { id: nuevoIdEvento(), titulo: "", categoria: "artes-visuales", fecha_inicio: "", fecha_fin: "", hora: "", lugar: "", direccion: "", mapa: "",
+      precio: "Gratis", entradas: "", organizador: "", publico: "Todo público", descripcion: "", imagen: "", destacado: false };
+    datos.eventos.push(e); selEvento = e.id; filtroEvento = ""; $("buscar-evento").value = "";
+    pintarEventos(); marcarCambios(); $("ev-titulo").focus();
+  });
+
   // ---------- colectivo ----------
   function pintarColectivo() {
     document.querySelectorAll("#tab-colectivo [data-ruta]").forEach(el => {
@@ -680,8 +815,8 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   function quitarFoto(ruta) {
     if (!ruta) return;
     if (pendientes.has(ruta)) { URL.revokeObjectURL(pendientes.get(ruta).url); pendientes.delete(ruta); return; }
-    const enUso = datos.obras.filter(o => o.imagenes?.includes(ruta)).length + datos.artistas.filter(a => a.foto === ruta).length + datos.exposiciones.filter(e => e.afiche === ruta).length;
-    if (enUso <= 1 && archivosOriginales.has(ruta) && /^(obras|artistas|exposiciones)\//.test(ruta)) borrar.add(ruta);
+    const enUso = datos.obras.filter(o => o.imagenes?.includes(ruta)).length + datos.artistas.filter(a => a.foto === ruta).length + datos.exposiciones.filter(e => e.afiche === ruta).length + datos.eventos.filter(e => e.imagen === ruta).length;
+    if (enUso <= 1 && archivosOriginales.has(ruta) && /^(obras|artistas|exposiciones|agenda)\//.test(ruta)) borrar.add(ruta);
   }
   function confirmarDoble(boton, accion, texto) {
     let armado = false, t; const orig = boton.textContent;
@@ -728,6 +863,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       datos.obras.forEach(o => (o.imagenes || []).forEach(r => archivosOriginales.add(r)));
       datos.artistas.forEach(a => a.foto && archivosOriginales.add(a.foto));
       datos.exposiciones.forEach(e => e.afiche && archivosOriginales.add(e.afiche));
+      datos.eventos.forEach(e => e.imagen && archivosOriginales.add(e.imagen));
       borrar.forEach(r => archivosOriginales.delete(r));
       pendientes.clear(); borrar.clear(); original = JSON.stringify(datos);
       pintarTodo();

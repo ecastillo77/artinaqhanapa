@@ -13,3 +13,9 @@ Para entrar se necesita un token de GitHub de grano fino, limitado a este reposi
 ## Exposiciones virtuales
 
 Cada exposición de `datos.json` (`exposiciones`) aparece en la sección Exposiciones con su estado (próximamente, en curso o finalizada, según las fechas) y abre un catálogo que se hojea. Enlace directo: `#exposicion=<id>`. Los afiches se guardan en `exposiciones/`.
+
+## Agenda cultural de Tacna
+
+`calendario.html` es la agenda de eventos culturales de la ciudad: vista de lista y de mes, filtros por fecha (hoy, fin de semana, 7 días, mes) y por tipo, búsqueda, solo gratis, destacados, ficha con mapa, "Agregar a mi calendario" (Google o .ics), compartir por WhatsApp y enlace directo `calendario.html#evento=<id>`.
+Los eventos están en `datos.json` (`eventos`) y se editan en la pestaña **Agenda cultural** del panel; sus imágenes se guardan en `agenda/`. Las exposiciones del colectivo aparecen solas en la agenda.
+Mientras `eventos` esté vacío, la agenda muestra `eventos-ejemplo.json` con un aviso de "eventos de ejemplo".

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda cultural de Tacna · Artina Qhanapa</title>
+<meta name="description" content="Qué hacer en Tacna: exposiciones, música, teatro, danza, cine, talleres y fiestas. Agenda cultural del colectivo Artina Qhanapa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Agenda cultural: misma identidad que la web (blanco cálido, negro, rojo óxido, naranja del mosaico). */
+:root {
+  --muro: #fffcf8; --papel: #ffffff; --tinta: #141110; --tinta-suave: #5e534d; --linea: #eee2d8;
+  --rojo: #b3300e; --rojo-suave: #fcebe3; --naranja: #f0821e; --whatsapp: #1c7c54;
+  --f-display: "Lexend", "Montserrat", "Segoe UI", sans-serif;
+  --f-texto: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-ficha: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--muro); color: var(--tinta); font: 400 1rem/1.55 var(--f-texto); }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; }
+.envoltura { max-width: 1240px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mosaico { height: 6px; background: linear-gradient(to right, var(--rojo) 0 34%, var(--naranja) 34% 58%, var(--tinta) 58% 68%, var(--naranja) 68% 84%, var(--rojo) 84%); background-size: 220px 6px; }
+.aviso { background: var(--rojo-suave); font: 500 .8rem/1.4 var(--f-ficha); }
+.aviso .envoltura { padding-block: .55rem; }
+
+header.sitio .envoltura { padding-block: .9rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--linea); }
+.marca { display: inline-block; line-height: 0; }
+.marca img { height: 52px; width: auto; }
+nav.menu { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .92rem; }
+nav.menu a { text-decoration: none; font-weight: 500; }
+nav.menu a:hover, nav.menu a[aria-current="page"] { color: var(--rojo); }
+
+/* Portada */
+.portada .envoltura { padding-block: clamp(2rem, 5vw, 3.5rem) 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: end; }
+.etiqueta { font: 600 .8rem/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--rojo); margin: 0 0 .9rem; }
+h1 { font: 700 clamp(2.1rem, 5.4vw, 4rem)/1.02 var(--f-display); margin: 0 0 .9rem; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--rojo); }
+.portada p { margin: 0; color: var(--tinta-suave); max-width: 38rem; font-size: 1.05rem; }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1.2rem; border-radius: 6px; font: 600 .9rem/1 var(--f-display); letter-spacing: .02em; text-decoration: none; border: 1px solid var(--tinta); background: transparent; cursor: pointer; transition: transform .15s ease; white-space: nowrap; }
+.boton:hover { transform: translateY(-1px); }
+.boton.lleno { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.boton.wsp { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
+.boton.chico { padding: .55rem .8rem; font-size: .8rem; }
+
+/* Destacados */
+.destacados { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 1rem; overflow-x: auto; padding-block: .25rem 1rem; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.dest { all: unset; box-sizing: border-box; cursor: pointer; scroll-snap-align: start; position: relative; min-height: 210px; border-radius: 6px; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; background: var(--c, var(--tinta)); }
+.dest .img { position: absolute; inset: 0; background: var(--img) center / cover no-repeat; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.dest::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,17,16,.88) 10%, rgba(20,17,16,.15) 70%); }
+.dest > *:not(.img) { position: relative; z-index: 1; }
+.dest:hover .img { transform: scale(1.05); }
+.dest:focus-visible { outline: 3px solid var(--rojo); outline-offset: 3px; }
+.dest .cuando { font: 500 .74rem/1.3 var(--f-ficha); text-transform: uppercase; letter-spacing: .06em; opacity: .9; }
+.dest .titulo { font: 700 1.15rem/1.2 var(--f-display); margin: .3rem 0 .2rem; text-wrap: balance; }
+.dest .lugar { font-size: .85rem; opacity: .85; }
+.dest .sello { position: absolute; top: .8rem; left: .8rem; z-index: 1; background: var(--naranja); color: var(--tinta); font: 600 .68rem/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; padding: .35rem .5rem; border-radius: 3px; }
+
+h2 { font: 700 clamp(1.3rem, 2.4vw, 1.75rem)/1.1 var(--f-display); text-transform: uppercase; margin: 0; letter-spacing: -.01em; }
+.bloque { padding-block: 1.25rem; }
+.cab { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+/* Filtros */
+.panel-filtros { position: sticky; top: 0; z-index: 5; background: rgba(255,252,248,.96); backdrop-filter: blur(6px); border-block: 1px solid var(--linea); }
+.panel-filtros .envoltura { padding-block: .75rem; display: grid; gap: .6rem; }
+.fila-filtros { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.buscar { flex: 1 1 220px; min-width: 0; padding: .6rem .8rem; border: 1px solid #dccfc4; border-radius: 6px; background: #fff; }
+.buscar:focus { outline: 2px solid var(--rojo); outline-offset: 0; border-color: var(--rojo); }
+.chips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font: 500 .85rem/1 var(--f-texto); padding: .5rem .85rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; }
+.chip[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.chip .bola { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
+.chip .n { font-family: var(--f-ficha); font-size: .75rem; opacity: .7; }
+.vistas { display: inline-flex; border: 1px solid var(--tinta); border-radius: 6px; overflow: hidden; flex: none; }
+.vistas button { border: 0; background: transparent; padding: .55rem .9rem; font: 600 .82rem/1 var(--f-display); cursor: pointer; }
+.vistas button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.interruptor { display: inline-flex; gap: .4rem; align-items: center; font-size: .88rem; cursor: pointer; flex: none; }
+.interruptor input { width: 1.05rem; height: 1.05rem; accent-color: var(--rojo); }
+
+/* Lista */
+.resumen { font: .8rem/1.4 var(--f-ficha); color: var(--tinta-suave); }
+.dia { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding-block: 1.1rem; border-top: 1px solid var(--linea); }
+.dia-fecha { position: sticky; top: 8.5rem; align-self: start; }
+.dia-fecha .dn { font: 700 2.4rem/1 var(--f-display); }
+.dia-fecha .dt { font: 500 .78rem/1.3 var(--f-ficha); text-transform: uppercase; color: var(--tinta-suave); letter-spacing: .04em; }
+.dia-fecha .hoy { color: var(--rojo); }
+.tarjetas { display: grid; gap: .75rem; }
+.tarjeta { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6px 96px minmax(0, 1fr) auto; gap: 0 1rem; align-items: stretch; grid-template-rows: minmax(96px, auto); background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
+.tarjeta:hover { box-shadow: 0 14px 30px -20px rgba(0,0,0,.5); transform: translateY(-1px); }
+.tarjeta:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.tarjeta .franja { background: var(--c); }
+.tarjeta .mini { width: 96px; height: 0; min-height: 100%; object-fit: cover; background: var(--c); display: block; opacity: .95; }
+.tarjeta .mini.vacia { display: grid; place-items: center; color: #fff; font: 700 1.6rem var(--f-display); opacity: .85; }
+.tarjeta .cuerpo { padding: .8rem 0; min-width: 0; display: grid; gap: .2rem; align-content: center; }
+.tarjeta .cat { font: 600 .7rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.tarjeta .titulo { font: 600 1.08rem/1.25 var(--f-texto); }
+.tarjeta .meta { font: .8rem/1.45 var(--f-ficha); color: var(--tinta-suave); }
+.tarjeta .lado { padding: .8rem 1rem .8rem 0; display: grid; align-content: center; justify-items: end; gap: .35rem; text-align: right; }
+.precio { font: 600 .78rem/1 var(--f-display); padding: .35rem .55rem; border-radius: 3px; background: var(--linea); white-space: nowrap; }
+.precio.gratis { background: #e3f3eb; color: var(--whatsapp); }
+.encurso { font: 500 .7rem/1.2 var(--f-ficha); color: var(--rojo); }
+.vacio { padding: 3rem 1.5rem; text-align: center; color: var(--tinta-suave); border: 1px dashed var(--linea); background: var(--papel); border-radius: 6px; }
+
+/* Mes */
+.mes-cab { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; }
+.mes-cab h3 { font: 700 1.2rem/1 var(--f-display); text-transform: uppercase; margin: 0 .4rem; min-width: 11ch; }
+.flecha { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--tinta); background: transparent; cursor: pointer; font-size: 1.1rem; display: grid; place-items: center; }
+.flecha:hover { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--linea); border-left: 1px solid var(--linea); background: var(--papel); }
+.rejilla .sem { font: 600 .72rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-suave); padding: .6rem .5rem; border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); background: var(--muro); }
+.celda { min-height: 118px; border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); padding: .35rem; display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.celda.fuera { background: #faf6f1; }
+.celda.fuera .num { opacity: .4; }
+.celda .num { all: unset; cursor: pointer; font: 600 .82rem/1 var(--f-display); width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border-radius: 50%; }
+.celda .num:hover { background: var(--rojo-suave); }
+.celda .num:focus-visible { outline: 2px solid var(--rojo); }
+.celda.es-hoy .num { background: var(--rojo); color: #fff; }
+.celda.elegida { box-shadow: inset 0 0 0 2px var(--tinta); }
+.ev { all: unset; box-sizing: border-box; cursor: pointer; display: block; font: 500 .74rem/1.25 var(--f-texto); padding: .2rem .35rem; border-radius: 3px; background: color-mix(in srgb, var(--c) 14%, white); border-left: 3px solid var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev:hover { background: color-mix(in srgb, var(--c) 26%, white); }
+.ev:focus-visible { outline: 2px solid var(--rojo); }
+.mas { all: unset; cursor: pointer; font: .72rem var(--f-ficha); color: var(--tinta-suave); padding-left: .3rem; }
+.puntos-dia { display: none; gap: 3px; flex-wrap: wrap; padding-left: .3rem; }
+.puntos-dia i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .75rem; font-size: .82rem; color: var(--tinta-suave); }
+.leyenda span { display: inline-flex; gap: .35rem; align-items: center; }
+.leyenda i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
+
+/* Publica tu evento */
+.publica { margin-block: 2rem 3rem; background: var(--tinta); color: #fff; border-radius: 6px; padding: clamp(1.25rem, 4vw, 2.25rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; }
+.publica h2 { color: #fff; }
+.publica p { margin: .5rem 0 0; color: #d9cfc8; max-width: 40rem; }
+
+footer .envoltura { padding-block: 2rem 3rem; border-top: 1px solid var(--linea); display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; font-size: .9rem; color: var(--tinta-suave); }
+footer .marca img { height: 56px; }
+
+/* Ficha del evento */
+dialog { border: 0; padding: 0; width: min(880px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border-radius: 8px; background: var(--papel); color: var(--tinta); box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+dialog::backdrop { background: rgba(20,17,16,.6); backdrop-filter: blur(2px); }
+dialog[open] { animation: abrir .3s cubic-bezier(.2,.7,.2,1); }
+@keyframes abrir { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.ficha { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.ficha .afiche { background: var(--c); min-height: 260px; position: relative; }
+.ficha .afiche img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ficha .afiche .letra { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.9); font: 700 5rem var(--f-display); }
+.ficha .datos { padding: clamp(1.1rem, 3vw, 1.75rem); display: grid; gap: .9rem; align-content: start; overflow-y: auto; max-height: calc(100dvh - 24px); }
+.ficha .cat { font: 600 .74rem/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.ficha h3 { font: 700 clamp(1.4rem, 3vw, 1.9rem)/1.1 var(--f-display); margin: 0; text-wrap: balance; }
+.ficha dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem 1rem; font-size: .95rem; }
+.ficha dt { font: 500 .72rem/1.7 var(--f-ficha); text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-suave); }
+.ficha dd { margin: 0; }
+.ficha .desc { margin: 0; color: var(--tinta-suave); white-space: pre-line; }
+.ficha .acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cerrar { position: absolute; top: .6rem; right: .6rem; z-index: 2; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: rgba(20,17,16,.7); color: #fff; font-size: 1.2rem; cursor: pointer; }
+.menu-agregar { position: relative; }
+.menu-agregar .opciones { position: absolute; bottom: calc(100% + 6px); left: 0; background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; box-shadow: 0 16px 30px -16px rgba(0,0,0,.4); display: grid; min-width: 14rem; z-index: 3; }
+.menu-agregar .opciones a, .menu-agregar .opciones button { all: unset; cursor: pointer; padding: .65rem .9rem; font-size: .9rem; border-bottom: 1px solid var(--linea); }
+.menu-agregar .opciones > *:hover { background: var(--rojo-suave); }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--tinta); color: #fff; padding: .75rem 1.1rem; border-radius: 6px; font-size: .9rem; }
+
+@media (max-width: 760px) {
+  .portada .envoltura { grid-template-columns: 1fr; }
+  .dia { grid-template-columns: 1fr; gap: .5rem; }
+  .dia-fecha { position: static; display: flex; gap: .6rem; align-items: baseline; }
+  .dia-fecha .dn { font-size: 1.6rem; }
+  .tarjeta { grid-template-columns: 6px 72px minmax(0, 1fr); }
+  .tarjeta { grid-template-rows: minmax(84px, auto) auto; }
+  .tarjeta .mini { width: 72px; grid-row: span 2; }
+  .tarjeta .franja { grid-row: span 2; }
+  .tarjeta .lado { grid-column: 3; justify-items: start; text-align: left; padding: 0 0 .8rem; grid-auto-flow: column; justify-content: start; align-items: center; }
+  .celda { min-height: 64px; padding: .25rem; }
+  .celda .ev, .celda .mas { display: none; }
+  .puntos-dia { display: flex; }
+  .ficha { grid-template-columns: 1fr; }
+  .ficha .afiche { min-height: 180px; max-height: 34dvh; }
+  .ficha .datos { max-height: none; }
+  dialog { overflow-y: auto; }
+  .publica { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="mosaico" aria-hidden="true"></div>
+<div class="aviso" id="aviso-ejemplo" hidden><div class="envoltura">Prototipo: estos eventos son de ejemplo y no están confirmados. Los eventos reales se agregan desde el panel de administración.</div></div>
+
+<header class="sitio">
+  <div class="envoltura">
+    <a class="marca" href="./"><img src="marca/logo.png" alt="Artina Qhanapa, colectivo de arte" width="1000" height="481"></a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="./#obras">Obras</a>
+      <a href="./#artistas">Artistas</a>
+      <a href="calendario.html" aria-current="page">Agenda cultural</a>
+      <a href="#publica">Publica tu evento</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="portada">
+    <div class="envoltura">
+      <div>
+        <p class="etiqueta">Agenda cultural · Tacna</p>
+        <h1>Qué hacer en <em>Tacna</em></h1>
+        <p>Exposiciones, música, teatro, danza, cine, talleres y fiestas de la ciudad, en un solo lugar. Guarda los eventos en tu calendario y compártelos por WhatsApp.</p>
+      </div>
+      <a class="boton lleno" href="#publica">+ Publica tu evento</a>
+    </div>
+  </section>
+
+  <section class="bloque" id="bloque-destacados" hidden>
+    <div class="envoltura">
+      <div class="cab"><h2>Destacados</h2></div>
+      <div class="destacados" id="destacados"></div>
+    </div>
+  </section>
+
+  <div class="panel-filtros">
+    <div class="envoltura">
+      <div class="fila-filtros">
+        <input class="buscar" type="search" id="buscar" placeholder="Buscar evento, lugar u organizador" aria-label="Buscar">
+        <label class="interruptor"><input type="checkbox" id="gratis"> Solo gratis</label>
+        <div class="vistas" role="group" aria-label="Vista">
+          <button type="button" data-vista="lista" aria-pressed="true">Lista</button>
+          <button type="button" data-vista="mes" aria-pressed="false">Mes</button>
+        </div>
+      </div>
+      <div class="chips" id="chips-cuando" role="group" aria-label="Cuándo"></div>
+      <div class="chips" id="chips-cat" role="group" aria-label="Tipo de evento"></div>
+    </div>
+  </div>
+
+  <section class="bloque">
+    <div class="envoltura">
+      <div class="cab"><h2 id="titulo-res">Próximos eventos</h2><span class="resumen" id="resumen" aria-live="polite"></span></div>
+      <div id="vista-lista"></div>
+      <div id="vista-mes" hidden></div>
+    </div>
+  </section>
+
+  <div class="envoltura">
+    <section class="publica" id="publica">
+      <div>
+        <h2>¿Organizas un evento cultural en Tacna?</h2>
+        <p>Publícalo gratis en esta agenda. Envíanos por WhatsApp el nombre, la fecha, la hora, el lugar, el precio y una foto o afiche. Lo revisamos y lo publicamos.</p>
+      </div>
+      <a class="boton wsp" id="enlace-publica" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <div class="marca"><img src="marca/logo.png" alt="Artina Qhanapa" width="1000" height="481"></div>
+    <div>Agenda cultural de Tacna, hecha por el colectivo Artina Qhanapa.<br><a href="./">Volver a la galería</a></div>
+  </div>
+</footer>
+
+<dialog id="dialogo" aria-labelledby="f-titulo"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const CATS = {
+    "artes-visuales": { n: "Artes visuales", c: "#b3300e" },
+    "musica":         { n: "Música",         c: "#d06a0c" },
+    "teatro":         { n: "Teatro",         c: "#7a2e63" },
+    "danza":          { n: "Danza",          c: "#c0365a" },
+    "cine":           { n: "Cine",           c: "#2f4b7c" },
+    "literatura":     { n: "Literatura",     c: "#1c7c54" },
+    "talleres":       { n: "Talleres",       c: "#8a6a12" },
+    "festividades":   { n: "Fiestas y tradiciones", c: "#d1495b" },
+    "patrimonio":     { n: "Museos y patrimonio",   c: "#5e534d" },
+    "otros":          { n: "Otros",          c: "#3d3833" }
+  };
+  const cat = (e) => CATS[e.categoria] || CATS.otros;
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  // ---------- fechas (todas locales, sin hora) ----------
+  const aFecha = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const aTexto = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const mas = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const prueba = new URLSearchParams(location.search).get("hoy");
+  const HOY = aFecha(prueba) || (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+  const corta = (d) => `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
+  const larga = (d) => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear() !== HOY.getFullYear() ? " de " + d.getFullYear() : ""}`;
+  function rango(e) {
+    if (+e._fin === +e._ini) return larga(e._ini);
+    return `Del ${corta(e._ini)} al ${corta(e._fin)}${e._fin.getFullYear() !== HOY.getFullYear() ? " " + e._fin.getFullYear() : ""}`;
+  }
+  const esGratis = (e) => !e.precio || /gratis|libre/i.test(e.precio);
+
+  // ---------- estado ----------
+  let eventos = [], wsp = "";
+  const st = { cuando: "proximos", cat: "todas", q: "", gratis: false, vista: "lista", mes: new Date(HOY.getFullYear(), HOY.getMonth(), 1), dia: null };
+
+  const CUANDO = [
+    ["proximos", "Próximos"], ["hoy", "Hoy"], ["manana", "Mañana"], ["finde", "Este fin de semana"],
+    ["semana", "Próximos 7 días"], ["mes", "Este mes"], ["pasados", "Pasados"]
+  ];
+  function ventana(k) {
+    const dow = HOY.getDay();
+    if (k === "hoy") return [HOY, HOY];
+    if (k === "manana") return [mas(HOY, 1), mas(HOY, 1)];
+    if (k === "finde") { // viernes a domingo de esta semana (o el que viene si ya pasó)
+      const aVie = dow === 0 ? -2 : 5 - dow; const vie = mas(HOY, aVie); return [vie < HOY ? HOY : vie, mas(vie, 2)];
+    }
+    if (k === "semana") return [HOY, mas(HOY, 6)];
+    if (k === "mes") return [HOY, new Date(HOY.getFullYear(), HOY.getMonth() + 1, 0)];
+    if (k === "pasados") return [new Date(2000, 0, 1), mas(HOY, -1)];
+    return [HOY, new Date(2100, 0, 1)];
+  }
+  const cruza = (e, a, b) => e._ini <= b && e._fin >= a;
+
+  function coincide(e, sinCat) {
+    if (!sinCat && st.cat !== "todas" && (e.categoria || "otros") !== st.cat) return false;
+    if (st.gratis && !esGratis(e)) return false;
+    if (st.q) {
+      const t = [e.titulo, e.lugar, e.organizador, e.descripcion, cat(e).n].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      if (!st.q.split(/\s+/).every(p => t.includes(p))) return false;
+    }
+    return true;
+  }
+
+  // ---------- carga ----------
+  fetch("datos.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({})).then(async (datos) => {
+    wsp = String(datos?.ventas?.whatsapp || "").replace(/\D/g, "");
+    let lista = Array.isArray(datos?.eventos) ? datos.eventos.filter(e => e.publicado !== false) : [];
+    if (!lista.length) {
+      try { lista = await fetch("eventos-ejemplo.json", { cache: "no-cache" }).then(r => r.json()); $("aviso-ejemplo").hidden = false; } catch (e) { lista = []; }
+    }
+    // Las exposiciones del colectivo entran solas a la agenda
+    (datos?.exposiciones || []).forEach(x => {
+      if (!x.fecha_inicio) return;
+      lista.push({
+        id: "expo-" + x.id, titulo: x.titulo, categoria: "artes-visuales", fecha_inicio: x.fecha_inicio, fecha_fin: x.fecha_fin,
+        hora: x.horario, lugar: x.lugar, direccion: x.direccion, mapa: x.mapa, precio: "Gratis", organizador: "Colectivo Artina Qhanapa",
+        publico: "Todo público", descripcion: [x.subtitulo, x.inauguracion ? "Inauguración: " + x.inauguracion : "", x.descripcion].filter(Boolean).join("\n\n"),
+        imagen: x.afiche || (datos.obras || []).find(o => o.id === (x.obras || [])[0])?.imagenes?.[0] || "", destacado: true,
+        enlace: "./#exposicion=" + encodeURIComponent(x.id), enlaceTexto: "Ver catálogo virtual"
+      });
+    });
+    eventos = lista.map(e => {
+      const ini = aFecha(e.fecha_inicio); if (!ini) return null;
+      let fin = aFecha(e.fecha_fin) || ini; if (fin < ini) fin = ini;
+      return Object.assign({}, e, { _ini: ini, _fin: fin });
+    }).filter(Boolean).sort((a, b) => a._ini - b._ini || String(a.hora).localeCompare(String(b.hora)));
+
+    const txt = "Hola, quiero publicar un evento en la agenda cultural de Tacna:\n\nNombre:\nFecha y hora:\nLugar:\nPrecio:\nOrganiza:\nDescripción:\n(Adjunto foto o afiche)";
+    $("enlace-publica").href = wsp ? `https://wa.me/51${wsp}?text=${encodeURIComponent(txt)}` : "https://www.facebook.com/p/Artina-Qhanapa-61591239882374/";
+    pintarChips(); pintar(); abrirDesdeHash();
+  });
+
+  // ---------- chips ----------
+  function pintarChips() {
+    $("chips-cuando").innerHTML = CUANDO.map(([k, n]) => `<button type="button" class="chip" data-cuando="${k}" aria-pressed="${st.cuando === k && !st.dia}">${n}</button>`).join("")
+      + (st.dia ? `<button type="button" class="chip" aria-pressed="true" data-quitar-dia>${esc(larga(st.dia))} ✕</button>` : "");
+    const [a, b] = st.dia ? [st.dia, st.dia] : ventana(st.cuando);
+    const base = eventos.filter(e => cruza(e, a, b) && coincide(e, true));
+    const usadas = Object.keys(CATS).filter(k => eventos.some(e => (e.categoria || "otros") === k));
+    $("chips-cat").innerHTML = `<button type="button" class="chip" data-cat="todas" aria-pressed="${st.cat === "todas"}">Todo <span class="n">${base.length}</span></button>`
+      + usadas.map(k => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${st.cat === k}" style="--c:${CATS[k].c}"><span class="bola"></span>${CATS[k].n} <span class="n">${base.filter(e => (e.categoria || "otros") === k).length}</span></button>`).join("");
+  }
+  $("chips-cuando").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-quitar-dia")) st.dia = null; else { st.cuando = b.dataset.cuando; st.dia = null; }
+    if (st.vista === "mes" && st.cuando !== "pasados" && !st.dia) st.mes = new Date(HOY.getFullYear(), HOY.getMonth(), 1);
+    pintarChips(); pintar();
+  });
+  $("chips-cat").addEventListener("click", (ev) => { const b = ev.target.closest("[data-cat]"); if (!b) return; st.cat = b.dataset.cat; pintarChips(); pintar(); });
+  let tq; $("buscar").addEventListener("input", (ev) => { clearTimeout(tq); tq = setTimeout(() => { st.q = ev.target.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); pintarChips(); pintar(); }, 150); });
+  $("gratis").addEventListener("change", (ev) => { st.gratis = ev.target.checked; pintarChips(); pintar(); });
+  document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => {
+    st.vista = b.dataset.vista;
+    document.querySelectorAll("[data-vista]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    pintar();
+  }));
+
+  // ---------- pintar ----------
+  function pintar() {
+    pintarDestacados();
+    $("vista-lista").hidden = st.vista !== "lista"; $("vista-mes").hidden = st.vista !== "mes";
+    if (st.vista === "lista") pintarLista(); else pintarMes();
+  }
+
+  function pintarDestacados() {
+    const d = eventos.filter(e => e.destacado && e._fin >= HOY).slice(0, 8);
+    $("bloque-destacados").hidden = !d.length;
+    $("destacados").innerHTML = d.map(e => `<button type="button" class="dest" data-ev="${esc(e.id)}" style="--c:${cat(e).c}">
+      ${e.imagen ? `<span class="img" style="--img:url('${esc(e.imagen)}')"></span>` : ""}
+      ${e._ini <= HOY ? `<span class="sello">En curso</span>` : ""}
+      <span class="cuando">${esc(rango(e))}${e.hora && +e._ini === +e._fin ? " · " + esc(e.hora) : ""}</span>
+      <span class="titulo">${esc(e.titulo)}</span>
+      <span class="lugar">${esc(e.lugar || "")}</span></button>`).join("");
+  }
+
+  function tarjeta(e, dia) {
+    const c = cat(e), multi = +e._ini !== +e._fin;
+    return `<button type="button" class="tarjeta" data-ev="${esc(e.id)}" style="--c:${c.c}">
+      <span class="franja"></span>
+      ${e.imagen ? `<img class="mini" src="${esc(e.imagen)}" alt="" loading="lazy">` : `<span class="mini vacia">${esc((e.titulo || "?").replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/, "").charAt(0))}</span>`}
+      <span class="cuerpo">
+        <span class="cat">${esc(c.n)}</span>
+        <span class="titulo">${esc(e.titulo)}</span>
+        <span class="meta">${e.hora ? esc(e.hora) + " · " : ""}${esc(e.lugar || "Lugar por confirmar")}</span>
+      </span>
+      <span class="lado">
+        <span class="precio ${esGratis(e) ? "gratis" : ""}">${esc(esGratis(e) ? "Gratis" : e.precio)}</span>
+        ${multi ? `<span class="encurso">${dia && e._ini < dia ? "En curso · " : ""}hasta el ${esc(corta(e._fin))}</span>` : ""}
+      </span></button>`;
+  }
+
+  function pintarLista() {
+    const [a, b] = st.dia ? [st.dia, st.dia] : ventana(st.cuando);
+    const pasados = st.cuando === "pasados" && !st.dia;
+    const res = eventos.filter(e => cruza(e, a, b) && coincide(e));
+    // Cada evento aparece una vez: el día en que empieza o, si ya empezó, el primer día de la ventana
+    const grupos = new Map();
+    res.forEach(e => {
+      const d = pasados ? e._ini : (e._ini < a ? a : e._ini);
+      const k = aTexto(d); if (!grupos.has(k)) grupos.set(k, { d, l: [] }); grupos.get(k).l.push(e);
+    });
+    let orden = [...grupos.values()].sort((x, y) => x.d - y.d); if (pasados) orden.reverse();
+    $("titulo-res").textContent = st.dia ? "Eventos del " + larga(st.dia) : (CUANDO.find(c => c[0] === st.cuando)[1] + (st.cuando === "proximos" ? " eventos" : ""));
+    $("resumen").textContent = `${res.length} evento${res.length === 1 ? "" : "s"}`;
+    if (!res.length) {
+      $("vista-lista").innerHTML = `<div class="vacio">No hay eventos con estos filtros.<br><button type="button" class="boton chico" id="limpiar" style="margin-top:1rem">Ver todos los próximos</button></div>`;
+      $("limpiar").addEventListener("click", limpiar); return;
+    }
+    $("vista-lista").innerHTML = orden.map(g => {
+      const dif = Math.round((g.d - HOY) / 864e5);
+      const rel = dif === 0 ? "Hoy" : dif === 1 ? "Mañana" : DIAS[g.d.getDay()];
+      return `<div class="dia"><div class="dia-fecha"><div class="dn ${dif === 0 ? "hoy" : ""}">${g.d.getDate()}</div>
+        <div class="dt ${dif === 0 ? "hoy" : ""}">${esc(rel)}<br>${esc(MESES[g.d.getMonth()])}${g.d.getFullYear() !== HOY.getFullYear() ? " " + g.d.getFullYear() : ""}</div></div>
+        <div class="tarjetas">${g.l.map(e => tarjeta(e, g.d)).join("")}</div></div>`;
+    }).join("");
+  }
+  function limpiar() { st.cuando = "proximos"; st.cat = "todas"; st.q = ""; st.gratis = false; st.dia = null; $("buscar").value = ""; $("gratis").checked = false; pintarChips(); pintar(); }
+
+  function pintarMes() {
+    const m = st.mes, ini = new Date(m.getFullYear(), m.getMonth(), 1);
+    const desde = mas(ini, -((ini.getDay() + 6) % 7)); // la semana empieza en lunes
+    const finMes = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+    const semanas = Math.ceil(((finMes - desde) / 864e5 + 1) / 7);
+    const res = eventos.filter(e => coincide(e));
+    const delMes = res.filter(e => cruza(e, ini, finMes));
+    $("titulo-res").textContent = "Calendario del mes";
+    $("resumen").textContent = `${delMes.length} evento${delMes.length === 1 ? "" : "s"} en ${MESES[m.getMonth()]}`;
+    let celdas = "";
+    for (let i = 0; i < semanas * 7; i++) {
+      const d = mas(desde, i), del = res.filter(e => cruza(e, d, d)).sort((x, y) => (x._fin - x._ini) - (y._fin - y._ini)); // primero los de un solo día
+      const cls = ["celda", d.getMonth() !== m.getMonth() ? "fuera" : "", +d === +HOY ? "es-hoy" : "", st.dia && +d === +st.dia ? "elegida" : ""].join(" ");
+      celdas += `<div class="${cls}"><button type="button" class="num" data-dia="${aTexto(d)}" aria-label="${esc(larga(d))}: ${del.length} eventos">${d.getDate()}</button>
+        ${del.slice(0, 3).map(e => `<button type="button" class="ev" data-ev="${esc(e.id)}" style="--c:${cat(e).c}" title="${esc(e.titulo)}">${esc(e.titulo)}</button>`).join("")}
+        ${del.length > 3 ? `<button type="button" class="mas" data-dia="${aTexto(d)}">+${del.length - 3} más</button>` : ""}
+        <span class="puntos-dia">${del.slice(0, 6).map(e => `<i style="--c:${cat(e).c}"></i>`).join("")}</span></div>`;
+    }
+    const usadas = Object.keys(CATS).filter(k => delMes.some(e => (e.categoria || "otros") === k));
+    $("vista-mes").innerHTML = `<div class="mes-cab"><button class="flecha" type="button" data-mover="-1" aria-label="Mes anterior">‹</button>
+      <h3>${MESES[m.getMonth()]} ${m.getFullYear()}</h3><button class="flecha" type="button" data-mover="1" aria-label="Mes siguiente">›</button>
+      ${+ini !== +new Date(HOY.getFullYear(), HOY.getMonth(), 1) ? `<button class="boton chico" type="button" data-mover="0">Hoy</button>` : ""}</div>
+      <div class="rejilla">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(s => `<div class="sem">${s}</div>`).join("")}${celdas}</div>
+      <div class="leyenda">${usadas.map(k => `<span style="--c:${CATS[k].c}"><i></i>${CATS[k].n}</span>`).join("")}</div>
+      <p class="resumen" style="margin-top:.75rem">Toca un número para ver la lista de ese día.</p>`;
+  }
+  $("vista-mes").addEventListener("click", (ev) => {
+    const mv = ev.target.closest("[data-mover]");
+    if (mv) { const k = +mv.dataset.mover; st.mes = k === 0 ? new Date(HOY.getFullYear(), HOY.getMonth(), 1) : new Date(st.mes.getFullYear(), st.mes.getMonth() + k, 1); pintarMes(); return; }
+    const d = ev.target.closest("[data-dia]");
+    if (d) { st.dia = aFecha(d.dataset.dia); st.vista = "lista"; document.querySelectorAll("[data-vista]").forEach(x => x.setAttribute("aria-pressed", x.dataset.vista === "lista")); pintarChips(); pintar(); $("titulo-res").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  });
+
+  document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ev]"); if (b) abrir(b.dataset.ev); });
+
+  // ---------- ficha ----------
+  const reloj = (h) => { const m = /(\d{1,2})[:.](\d{2})/.exec(h || ""); return m ? [+m[1], +m[2]] : null; };
+  function tiempos(e) {
+    // Perú: UTC-5 todo el año. Devuelve [inicio, fin] en formato de calendario.
+    const r = reloj(e.hora), f = (d) => aTexto(d).replace(/-/g, "");
+    if (!r || +e._ini !== +e._fin) return { todoDia: true, a: f(e._ini), b: f(mas(e._fin, 1)) };
+    const ini = new Date(Date.UTC(e._ini.getFullYear(), e._ini.getMonth(), e._ini.getDate(), r[0] + 5, r[1]));
+    const fin = new Date(ini.getTime() + 2 * 3600e3);
+    const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    return { todoDia: false, a: z(ini), b: z(fin) };
+  }
+  const donde = (e) => [e.lugar, e.direccion, "Tacna, Perú"].filter(Boolean).join(", ");
+  const mapa = (e) => e.mapa || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(donde(e));
+  const enlaceDe = (e) => location.href.split("#")[0] + "#evento=" + encodeURIComponent(e.id);
+  function google(e) {
+    const t = tiempos(e);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.titulo) + "&dates=" + t.a + "/" + t.b
+      + "&details=" + encodeURIComponent((e.descripcion || "") + "\n\n" + enlaceDe(e)) + "&location=" + encodeURIComponent(donde(e)) + "&ctz=America/Lima";
+  }
+  function ics(e) {
+    const t = tiempos(e), x = (s) => String(s || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+    const sello = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const texto = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Artina Qhanapa//Agenda cultural Tacna//ES", "BEGIN:VEVENT",
+      "UID:" + e.id + "@artinaqhanapa.com", "DTSTAMP:" + sello,
+      t.todoDia ? "DTSTART;VALUE=DATE:" + t.a : "DTSTART:" + t.a, t.todoDia ? "DTEND;VALUE=DATE:" + t.b : "DTEND:" + t.b,
+      "SUMMARY:" + x(e.titulo), "LOCATION:" + x(donde(e)), "DESCRIPTION:" + x((e.hora ? "Hora: " + e.hora + "\n" : "") + (e.descripcion || "") + "\n" + enlaceDe(e)),
+      "URL:" + enlaceDe(e), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texto], { type: "text/calendar" })); a.download = (e.id || "evento") + ".ics";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function compartirTexto(e) { return `${e.titulo}\n${rango(e)}${e.hora ? " · " + e.hora : ""}\n${e.lugar || ""}\n${enlaceDe(e)}`; }
+
+  let actual = null;
+  function abrir(id, sinHash) {
+    const e = eventos.find(x => x.id === id); if (!e) return;
+    actual = e; const c = cat(e), d = $("dialogo");
+    d.style.setProperty("--c", c.c);
+    d.innerHTML = `<button class="cerrar" type="button" aria-label="Cerrar" data-cerrar>✕</button>
+      <div class="ficha">
+        <div class="afiche">${e.imagen ? `<img src="${esc(e.imagen)}" alt="">` : `<span class="letra">${esc((e.titulo || "?").replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/, "").charAt(0))}</span>`}</div>
+        <div class="datos">
+          <span class="cat">${esc(c.n)}</span>
+          <h3 id="f-titulo">${esc(e.titulo)}</h3>
+          <dl>
+            <dt>Cuándo</dt><dd>${esc(rango(e))}${e._fin < HOY ? " <b style='color:var(--rojo)'>(ya pasó)</b>" : ""}</dd>
+            ${e.hora ? `<dt>Hora</dt><dd>${esc(e.hora)}</dd>` : ""}
+            <dt>Dónde</dt><dd>${esc(e.lugar || "Por confirmar")}${e.direccion ? "<br><span style='color:var(--tinta-suave)'>" + esc(e.direccion) + "</span>" : ""}<br><a href="${esc(mapa(e))}" target="_blank" rel="noopener">Ver en el mapa ↗</a></dd>
+            <dt>Entrada</dt><dd>${esc(esGratis(e) ? "Gratis" : e.precio)}</dd>
+            ${e.publico ? `<dt>Público</dt><dd>${esc(e.publico)}</dd>` : ""}
+            ${e.organizador ? `<dt>Organiza</dt><dd>${esc(e.organizador)}</dd>` : ""}
+          </dl>
+          ${e.descripcion ? `<p class="desc">${esc(e.descripcion)}</p>` : ""}
+          <div class="acciones">
+            ${e.entradas ? `<a class="boton lleno chico" href="${esc(e.entradas)}" target="_blank" rel="noopener">Comprar entradas ↗</a>` : ""}
+            ${e.enlace ? `<a class="boton lleno chico" href="${esc(e.enlace)}">${esc(e.enlaceTexto || "Más información")}</a>` : ""}
+            <div class="menu-agregar"><button class="boton chico" type="button" id="b-agregar" aria-expanded="false">📅 Agregar a mi calendario</button>
+              <div class="opciones" id="op-agregar" hidden>
+                <a href="${esc(google(e))}" target="_blank" rel="noopener">Google Calendar</a>
+                <button type="button" id="b-ics">Apple / Outlook (.ics)</button>
+              </div></div>
+            <a class="boton wsp chico" href="https://wa.me/?text=${encodeURIComponent(compartirTexto(e))}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+            <button class="boton chico" type="button" id="b-copiar">Copiar enlace</button>
+          </div>
+        </div>
+      </div>`;
+    $("b-agregar").addEventListener("click", () => { const o = $("op-agregar"); o.hidden = !o.hidden; $("b-agregar").setAttribute("aria-expanded", !o.hidden); });
+    $("b-ics").addEventListener("click", () => { ics(e); $("op-agregar").hidden = true; });
+    $("b-copiar").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(enlaceDe(e)); avisar("Enlace copiado"); } catch (err) { prompt("Copia este enlace:", enlaceDe(e)); }
+    });
+    if (!d.open) d.showModal();
+    if (!sinHash) history.replaceState(null, "", "#evento=" + encodeURIComponent(e.id));
+  }
+  $("dialogo").addEventListener("click", (ev) => { if (ev.target.closest("[data-cerrar]") || ev.target === $("dialogo")) $("dialogo").close(); });
+  $("dialogo").addEventListener("close", () => { actual = null; if (location.hash.startsWith("#evento=")) history.replaceState(null, "", location.pathname + location.search); });
+  function abrirDesdeHash() { const m = /^#evento=(.+)$/.exec(location.hash); if (m) abrir(decodeURIComponent(m[1]), true); }
+  window.addEventListener("hashchange", abrirDesdeHash);
+
+  let tt; function avisar(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2200); }
+})();
+</script>
+</body>
+</html>
