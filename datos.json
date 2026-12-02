@@ -397,6 +397,22 @@
         "obras/obra-24-261201-194454.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-25",
+      "titulo": "Cumbres abrazadas por las nubes",
+      "tipo": "pintura",
+      "artista_id": "artista-9",
+      "tecnica": "Acrílico",
+      "medidas": "50 x 40cm.",
+      "anio": "2026",
+      "precio_soles": 250,
+      "disponible": true,
+      "descripcion": "Una interpretación paisajística de Machu Picchu que destaca la majestuosidad de sus montañas y la riqueza de su vegetación. El uso de pinceladas sueltas y colores vibrantes transmite profundidad, movimiento y una atmósfera natural llena de vida.",
+      "imagenes": [
+        "obras/obra-25-261201-194657.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
