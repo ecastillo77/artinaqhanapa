@@ -381,6 +381,22 @@
         "obras/obra-20-261121-180952.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-24",
+      "titulo": "Paseo Cívico de Tacna",
+      "tipo": "pintura",
+      "artista_id": "artista-9",
+      "tecnica": "Acrílico",
+      "medidas": "50 x 40cm.",
+      "anio": "2026",
+      "precio_soles": 250,
+      "disponible": true,
+      "descripcion": "Representación de la pileta ornamental de Tacna, donde la arquitectura, los árboles y las torres de la iglesia se integran en una atmósfera de luz cálida. Las pinceladas expresivas y los tonos violetas, ocres y verdes aportan carácter y una identidad profundamente regional.",
+      "imagenes": [
+        "obras/obra-24-261201-194454.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
