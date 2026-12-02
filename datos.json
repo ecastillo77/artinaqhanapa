@@ -71,7 +71,7 @@
     },
     {
       "id": "artista-9",
-      "nombre": "Carlos Ramirez (artista invitado)",
+      "nombre": "Carlos Ramirez (ARTISTA INVITADO)",
       "disciplina": "Pintura en óleo, acrílico y acuarela",
       "descripcion": "Artista visual y pintor impresionista originario de Tacna, Perú, reconocido por su trabajo en el paisajismo y su destacada trayectoria en concursos nacionales de pintura rápida.\n\nTrabaja con técnicas como el óleo, el acrílico y la acuarela sobre lienzo.\nSus obras retratan principalmente paisajes rurales y urbanos, calles tradicionales y escenas costumbristas tanto de Tacna como de las distintas regiones del Perú que recorre.",
       "foto": "artistas/artista-9-261127-120758.jpg"
@@ -414,5 +414,6 @@
         "obra-17"
       ]
     }
-  ]
+  ],
+  "eventos": []
 }
