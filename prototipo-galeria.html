@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artina Qhanapa · Galería</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de exposición de noche, silenciosa, el cuadro manda.
+   IDEA: una sala oscura donde un foco ilumina un cuadro a la vez.
+   PICTURE: el cuadro a pantalla completa, con su propio color difuminado como pared.
+   COLOUR and TYPE: negro cálido, blanco hueso, naranja y rojo del logo; Lexend + Figtree.
+   LAYOUT: logo arriba a la izquierda, botón Menú arriba a la derecha, ficha abajo a la izquierda. */
+:root{color-scheme:dark;--noche:#0e0b0a;--hueso:#f6efe8;--suave:#bfb2a8;--naranja:#f0821e;--rojo:#c23a14;--f-d:"Lexend","Segoe UI",sans-serif;--f-t:"Figtree","Segoe UI",system-ui,sans-serif;--dur:8000ms}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--noche);color:var(--hueso);font:16px/1.55 var(--f-t);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--naranja);outline-offset:3px}
+
+/* ---------- escenario ---------- */
+#escena{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+.diapo{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.4s ease,visibility 0s 1.4s}
+.diapo.activa{opacity:1;visibility:visible;transition:opacity 1.4s ease,visibility 0s;z-index:2}
+.pared{position:absolute;inset:-8%;background:center/cover no-repeat;filter:blur(48px) saturate(1.3) brightness(.42);transform:scale(1.1)}
+.diapo.activa .pared{animation:respira var(--dur) ease-in-out forwards}
+.marco{position:absolute;inset:clamp(70px,10vh,110px) clamp(16px,6vw,120px) clamp(120px,18vh,170px);display:grid;place-items:center}
+.cuadro{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06);transform-origin:var(--ox,50%) var(--oy,50%);cursor:zoom-in}
+.diapo.activa .cuadro{animation:var(--entrada) 1.5s cubic-bezier(.2,.7,.2,1) both,kenburns var(--dur) ease-in-out forwards}
+.foco{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 45%,transparent 40%,rgba(0,0,0,.55) 100%)}
+
+@keyframes kenburns{from{scale:1;translate:var(--x1) var(--y1)}to{scale:var(--s);translate:var(--x2) var(--y2)}}
+@keyframes respira{from{transform:scale(1.1)}to{transform:scale(1.25) rotate(1.5deg)}}
+@keyframes e-zoom{from{opacity:0;filter:blur(14px);transform:scale(.88)}}
+@keyframes e-telon{from{clip-path:inset(0 50% 0 50%);filter:brightness(2)}to{clip-path:inset(0 0 0 0)}}
+@keyframes e-circulo{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes e-sube{from{opacity:0;transform:translateY(60px) rotate(-1.5deg)}}
+
+/* ---------- cabecera ---------- */
+.logo{position:fixed;z-index:20;top:clamp(12px,2.4vw,24px);left:clamp(12px,2.4vw,28px);display:block;background:var(--hueso);border-radius:14px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .3s}
+.logo:hover{transform:rotate(-2deg) scale(1.03)}
+.logo img{display:block;height:clamp(40px,6vw,58px);width:auto}
+.btn-menu{position:fixed;z-index:40;top:clamp(14px,2.6vw,28px);right:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:12px;height:48px;padding:0 18px 0 20px;border-radius:999px;background:rgba(14,11,10,.5);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font:600 15px var(--f-d)}
+.btn-menu:hover{background:var(--naranja);color:#1a0f08;border-color:transparent}
+.hamb{width:22px;height:14px;position:relative}
+.hamb i{position:absolute;left:0;right:0;height:2px;background:currentColor;border-radius:2px;transition:transform .4s,opacity .3s,top .4s}
+.hamb i:nth-child(1){top:0}.hamb i:nth-child(2){top:6px}.hamb i:nth-child(3){top:12px}
+.abierto .hamb i:nth-child(1){top:6px;transform:rotate(45deg)}.abierto .hamb i:nth-child(2){opacity:0}.abierto .hamb i:nth-child(3){top:6px;transform:rotate(-45deg)}
+
+/* ---------- ficha inferior ---------- */
+.pie{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:0 clamp(16px,3vw,40px) clamp(16px,3vh,30px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+.pie>*{pointer-events:auto}
+.leyenda{max-width:min(620px,70vw)}
+.leyenda .num{font:400 13px var(--f-d);color:var(--naranja);letter-spacing:.02em}
+.leyenda h1{font:600 clamp(24px,3.6vw,44px)/1.05 var(--f-d);margin:4px 0 6px;text-wrap:balance}
+.leyenda p{margin:0;color:var(--suave);font-size:15px}
+.leyenda .w{display:inline-block;opacity:0;transform:translateY(14px);animation:palabra .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*60ms + 500ms)}
+@keyframes palabra{to{opacity:1;transform:none}}
+.controles{display:flex;gap:8px;align-items:center}
+.ctl{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(14,11,10,.45);backdrop-filter:blur(8px);transition:background .2s}
+.ctl:hover{background:rgba(255,255,255,.16)}
+.ctl svg{width:20px;height:20px;fill:currentColor}
+.barra{position:fixed;z-index:11;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08)}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rojo),var(--naranja))}
+.barra i.corre{animation:llena var(--dur) linear forwards}
+.pausado .barra i.corre{animation-play-state:paused}
+@keyframes llena{to{width:100%}}
+
+/* ---------- menú ---------- */
+.menu{position:fixed;inset:0;z-index:30;background:var(--noche);clip-path:circle(0 at calc(100% - 70px) 52px);transition:clip-path .8s cubic-bezier(.7,0,.2,1);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);overflow:auto}
+.abierto .menu{clip-path:circle(150% at calc(100% - 70px) 52px)}
+.menu nav{padding:clamp(100px,14vh,140px) clamp(20px,6vw,90px) 40px;display:flex;flex-direction:column;gap:2px}
+.menu nav button,.menu nav a{all:unset;cursor:pointer;font:600 clamp(30px,5.4vw,64px)/1.15 var(--f-d);color:var(--hueso);display:flex;align-items:baseline;gap:16px;opacity:0;transform:translateX(-40px);transition:color .2s,opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.menu nav small{font:400 14px var(--f-t);color:var(--suave)}
+.abierto .menu nav>*{opacity:1;transform:none;transition-delay:calc(var(--i)*70ms + 250ms)}
+.menu nav>*:hover,.menu nav>*:focus-visible{color:var(--naranja)}
+.menu aside{padding:clamp(100px,14vh,140px) clamp(20px,5vw,70px) 40px;border-left:1px solid rgba(255,255,255,.08);color:var(--suave);display:flex;flex-direction:column;gap:18px}
+.menu aside img{width:min(260px,60%);filter:drop-shadow(0 20px 30px rgba(240,130,30,.25));animation:flota 5s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-12px) rotate(2deg)}}
+.menu aside a{color:var(--hueso)}
+
+/* ---------- paneles ---------- */
+.panel{position:fixed;inset:0;z-index:35;background:rgba(14,11,10,.97);overflow:auto;padding:clamp(90px,12vh,120px) clamp(16px,5vw,70px) 50px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.panel.ver{opacity:1;visibility:visible;transition:opacity .4s}
+.panel h2{font:600 clamp(30px,4vw,48px)/1.05 var(--f-d);margin:0 0 24px}
+.cerrar{position:fixed;top:clamp(14px,2.6vw,28px);right:clamp(12px,2.4vw,28px);z-index:2;height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.22);font:600 15px var(--f-d);background:var(--noche)}
+.cerrar:hover{background:var(--naranja);color:#1a0f08}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.rejilla button{text-align:left;display:block;transform:translateY(20px);opacity:0;transition:transform .5s,opacity .5s}
+.ver .rejilla button{transform:none;opacity:1;transition-delay:calc(var(--i)*40ms)}
+.rejilla img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block;transition:transform .4s,filter .4s;filter:saturate(.85)}
+.rejilla button:hover img{transform:scale(1.03);filter:none}
+.rejilla b{display:block;font:600 15px/1.25 var(--f-d);margin-top:8px}
+.rejilla span{font-size:13px;color:var(--suave)}
+.artistas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px 36px;max-width:1240px}
+.artistas article{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 18px;align-items:start}
+.artistas article>div{min-width:0}
+.retrato{width:96px;height:120px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(150deg,var(--rojo),var(--naranja));display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);transform:rotate(-2deg);transition:transform .3s}
+.artistas article:hover .retrato{transform:rotate(0) scale(1.04)}
+.retrato img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.retrato .ini{font:700 30px var(--f-d);color:#fff4ea}
+.retrato .pend{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#fff4ea;opacity:.85}
+@media (max-width:420px){.artistas article{grid-template-columns:76px minmax(0,1fr)}.retrato{width:76px;height:96px}}
+.artistas article h3{font:600 20px/1.2 var(--f-d);margin:0}
+.artistas .disc{color:var(--naranja);font-size:14px;margin:4px 0 8px}
+.artistas p{color:var(--suave);font-size:15px;margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.artistas .mini{display:flex;gap:6px;margin-top:10px}
+.artistas .mini button{width:52px;height:52px;border-radius:6px;overflow:hidden}
+.artistas .mini img{width:100%;height:100%;object-fit:cover}
+.texto{max-width:680px;font-size:17px;color:var(--suave)}
+.texto strong{color:var(--hueso)}
+.whats{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 22px;border-radius:999px;background:#1c7c54;color:#fff;font:600 16px var(--f-d);text-decoration:none;margin-top:10px}
+.whats:hover{background:#22955f}
+
+/* ficha detalle */
+.detalle{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;max-width:1240px;margin:auto;min-height:100%}
+.detalle img{width:100%;max-height:78vh;object-fit:contain}
+.detalle dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0;font-size:15px}
+.detalle dt{color:var(--suave)}.detalle dd{margin:0}
+.precio{font:600 24px var(--f-d);color:var(--naranja);white-space:nowrap}
+
+.aviso{position:fixed;z-index:12;top:50%;left:50%;translate:-50% -50%;font:600 14px var(--f-d);background:rgba(0,0,0,.6);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+.aviso.ver{opacity:1}
+
+@media (max-width:700px){
+  .menu{grid-template-columns:1fr}.menu aside{border:0;padding-top:0}.menu aside img{display:none}
+  .detalle{grid-template-columns:1fr}
+  .pie{flex-direction:column;align-items:flex-start}.leyenda{max-width:100%}
+  .marco{bottom:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="escena" aria-roledescription="carrusel" aria-label="Obras del colectivo"></div>
+
+<a class="logo" href="#" id="logo" aria-label="Artina Qhanapa, inicio"><img src="marca/logo.png" alt="Artina Qhanapa · Colectivo de arte"></a>
+
+<button class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu"><span id="btn-menu-txt">Menú</span><span class="hamb" aria-hidden="true"><i></i><i></i><i></i></span></button>
+
+<div class="pie">
+  <div class="leyenda" id="leyenda" aria-live="polite"></div>
+  <div class="controles">
+    <button class="ctl" id="ant" aria-label="Obra anterior"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Pausar"><svg viewBox="0 0 24 24" id="ico-play"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <button class="ctl" id="sig" aria-label="Obra siguiente"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+    <button class="ctl" id="son" aria-label="Activar música"><svg viewBox="0 0 24 24" id="ico-son"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3 2.8-2.8-1.1-1.1-2.8 2.8-2.8-2.8-1.1 1.1 2.8 2.8-2.8 2.8 1.1 1.1 2.8-2.8 2.8 2.8 1.1-1.1z"/></svg></button>
+  </div>
+</div>
+<div class="barra"><i id="barra"></i></div>
+<div class="aviso" id="aviso"></div>
+<audio id="audio" src="musica/fondo.mp3" loop preload="none"></audio>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <nav id="nav">
+    <button data-ir="inicio" style="--i:0">Galería <small>el carrusel</small></button>
+    <button data-ir="obras" style="--i:1">Obras <small id="cuenta-obras"></small></button>
+    <button data-ir="artistas" style="--i:2">Artistas <small id="cuenta-art"></small></button>
+    <button data-ir="exposiciones" style="--i:3">Exposiciones</button>
+    <a href="calendario.html" style="--i:4">Agenda cultural <small>Tacna</small></a>
+    <button data-ir="comprar" style="--i:5">Cómo comprar</button>
+    <button data-ir="nosotros" style="--i:6">Nosotros y contacto</button>
+  </nav>
+  <aside>
+    <img src="marca/mascota.png" alt="">
+    <div><strong style="color:var(--hueso)">Artina Qhanapa</strong><br>Colectivo de arte · Tacna, Perú</div>
+    <div>WhatsApp: <a id="wa-menu" href="#">952 506 005</a></div>
+    <div><a id="fb-menu" href="#">Facebook del colectivo</a></div>
+  </aside>
+</div>
+
+<section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-tit">
+  <button class="cerrar" id="cerrar">Cerrar ✕</button>
+  <div id="panel-cont"></div>
+</section>
+
+<script>
+{
+const D = {
+  colectivo:{nombre:"Artina Qhanapa",ciudad:"Tacna, Perú",historia:"El colectivo de arte Artina Qhanapa está conformado por jóvenes artistas plásticos profesionales, de la ciudad de Tacna, deseosos de llegar a más públicos y pasar fronteras. En el marco de la buena fe y la constante investigación.",facebook:"https://www.facebook.com/p/Artina-Qhanapa-61591239882374/"},
+  ventas:{whatsapp:"952 506 005",envios:"Envíos a todo el Perú por agencia (Shalom u Olva Courier), pagados por el comprador. En Tacna, entrega o recojo en persona."},
+  artistas:[
+    {id:"artista-6",nombre:"Cynthia Arteta Maquera",disciplina:"Pintura al óleo, mixta, esculturas",descripcion:"Artista plástica en formación. Transforma experiencias y vivencias personales en propuestas visuales propias, explorando el surrealismo como medio de expresión. Organizadora de la primera subasta de arte en Tacna."},
+    {id:"artista-4",nombre:"Elizabeth Villalovos Tapia",disciplina:"Pintura al óleo, mixta, esculturas",descripcion:"Estudiante de Artes Plásticas de la Ciudad Heroica de Tacna. Pintura y escultura inspiradas en la teología bíblica y los mitos andinos del Perú."},
+    {id:"artista-7",nombre:"Freddy Leonardo Rojas Oyola",disciplina:"Pinturas al óleo, esculturas",descripcion:""},
+    {id:"artista-5",nombre:"Jianely Flores Paco",disciplina:"Pintura al óleo, acrílico, esculturas",descripcion:"Tacneña, 21 años, artista plástica enfocada en la pintura. Crea cuadros que nacen de lo que siente, observa y vive, explorando el color y la emoción."},
+    {id:"artista-2",foto:"artistas/maylin-liu-jimenez-261120-205040.jpg",nombre:"Maylin Liu Jiménez",disciplina:"Pinturas al óleo, acuarela, escultura en yeso",descripcion:"Tacneña, profesora y estudiante de artes plásticas en la ESFAP. Ha participado en 12 exposiciones, ha realizado murales y dictado talleres. Coordina el colectivo Artina Qhanapa."},
+    {id:"artista-1",nombre:"Maribel Carrera del Aguila",disciplina:"Pintura en diversas técnicas, esculturas, intervenciones",descripcion:"Estudió Historia del Arte en la UNMSM y trabajó en gestión en el instituto Yachay Wasi. En Tacna cursa los últimos ciclos de Artes Plásticas en la ESFAP \"Francisco Laso\"."},
+    {id:"artista-3",nombre:"Yanela Chamorro Laulate",disciplina:"Pintura al óleo, mixta, esculturas",descripcion:"Tacneña, estudiante de Artes Plásticas de la ESFA de Tacna, en constante exploración técnica en escultura y pintura."},
+    {id:"artista-8",nombre:"Molly Yucra Serrano",disciplina:"Pinturas al óleo, esculturas",descripcion:"Artista plástico en formación. Crea composiciones surrealistas que combinan elementos sin relación aparente para darles un nuevo sentido."}
+  ],
+  /* Obras con foto en obras/. Los títulos vienen de datos.json cuando el id coincide; las que no tienen ficha quedan como "Sin título". */
+  obras:[
+    {img:"obras/obra-01.jpg",titulo:"Narrativa de una despedida inesperada",artista:"artista-6",tecnica:"Ensamblaje sobre lienzo",medidas:"100 x 70 cm",precio:null,disponible:false},
+    {img:"obras/obra-02.jpg",titulo:"Naturaleza indomable",artista:"artista-2",tecnica:"Óleo",medidas:"90 x 70 cm",precio:300,disponible:true},
+    {img:"obras/obra-03.jpg",titulo:"Abstracción biomórfica",artista:"artista-1",tecnica:"Óleo",medidas:"120 x 80 cm",precio:null,disponible:true},
+    {img:"obras/obra-04.jpg",titulo:"Antahualla",artista:"artista-4",tecnica:"Mixta",medidas:"50 x 20 x 25 cm",precio:null,disponible:true},
+    {img:"obras/obra-05.jpg",titulo:null},
+    {img:"obras/obra-06.jpg",titulo:"Los caballeros de la mesa cuadrada",artista:"artista-8",tecnica:"Mixta",medidas:"120 x 80 cm",precio:230,disponible:true},
+    {img:"obras/obra-07.jpg",titulo:"Lilith",artista:"artista-4",tecnica:"Mixta",medidas:"120 x 80 cm",precio:null,disponible:true},
+    {img:"obras/obra-08.jpg",titulo:null},
+    {img:"obras/obra-09.jpg",titulo:null},
+    {img:"obras/obra-10.jpg",titulo:"Pensamientos ocultos",artista:"artista-2",tecnica:"Escultura en yeso piedra con agregados mixtos",medidas:"45 x 30 cm",precio:180,disponible:true},
+    {img:"obras/obra-11.jpg",titulo:null},
+    {img:"obras/obra-12.jpg",titulo:"Nexo",artista:"artista-7",tecnica:"Óleo",medidas:"120 x 80 cm",precio:null,disponible:true},
+    {img:"obras/obra-13.jpg",titulo:"Ecos de la profundidad",artista:"artista-5",tecnica:"Acrílico",medidas:"120 x 80 cm",precio:500,disponible:true}
+  ]
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const artista = id => D.artistas.find(a => a.id === id);
+const src = o => o.img;
+const waLink = t => `https://wa.me/51${D.ventas.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(t)}`;
+let obras = D.obras;
+const ENTRADAS = ["e-zoom","e-telon","e-circulo","e-sube"];
+const DUR = 8000;
+let actual = -1, timer = null, pausado = false, tocando = false;
+
+/* ---- datos: se leen de datos.json (la misma fuente que la web); si no se puede, se usan los de ejemplo de arriba ---- */
+async function cargar() {
+  try {
+    const r = await fetch("datos.json", {cache: "no-cache"});
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    const lista = (j.obras || []).filter(o => o.imagenes && o.imagenes[0]).map(o => ({
+      img: o.imagenes[0], titulo: o.titulo, artista: o.artista_id, tecnica: o.tecnica, medidas: o.medidas,
+      anio: o.anio, precio: o.precio_soles, disponible: o.disponible !== false
+    }));
+    if (!lista.length) throw 0;
+    obras = lista;
+    if (j.artistas?.length) D.artistas = j.artistas.map(a => ({...a, nombre: (a.nombre || "").trim()}));
+    if (j.colectivo) Object.assign(D.colectivo, j.colectivo);
+    if (j.ventas?.whatsapp) Object.assign(D.ventas, j.ventas);
+  } catch (e) { /* datos de ejemplo */ }
+}
+let diapos = [];
+function construir() {
+$("#escena").innerHTML = obras.map((o, i) => `
+  <div class="diapo" data-i="${i}" aria-hidden="true">
+    <div class="pared" style="background-image:url('${src(o)}')"></div>
+    <div class="marco"><img class="cuadro" src="${src(o)}" alt="${esc(o.titulo || "Obra del colectivo")}" ${i > 1 ? 'loading="lazy"' : ""}></div>
+    <div class="foco"></div>
+  </div>`).join("");
+diapos = [...document.querySelectorAll(".diapo")];
+}
+const r = (a, b) => a + Math.random() * (b - a);
+
+function leyenda(o, i) {
+  const a = artista(o.artista);
+  const tit = o.titulo || "Sin título";
+  const words = tit.split(" ").map((w, k) => `<span class="w" style="--i:${k}">${esc(w)}</span>`).join(" ");
+  const sub = a ? `${esc(a.nombre)} · ${esc(o.tecnica)} · ${esc(o.medidas)}` : "Obra del colectivo · ficha por completar";
+  const n = String(i + 1).padStart(2, "0");
+  $("#leyenda").innerHTML = `<div class="num w" style="--i:0">${n} / ${String(obras.length).padStart(2, "0")}</div><h1>${words}</h1><p class="w" style="--i:${tit.split(" ").length + 1}">${sub}</p>`;
+}
+
+function mostrar(i) {
+  i = (i + obras.length) % obras.length;
+  if (i === actual) return;
+  const d = diapos[i], img = d.querySelector(".cuadro");
+  const s = r(1.06, 1.14);
+  img.style.setProperty("--s", s);
+  img.style.setProperty("--x1", r(-1.5, 1.5) + "%"); img.style.setProperty("--y1", r(-1.5, 1.5) + "%");
+  img.style.setProperty("--x2", r(-2.5, 2.5) + "%"); img.style.setProperty("--y2", r(-2.5, 2.5) + "%");
+  img.style.setProperty("--ox", r(30, 70) + "%"); img.style.setProperty("--oy", r(30, 70) + "%");
+  img.style.setProperty("--entrada", ENTRADAS[Math.floor(Math.random() * ENTRADAS.length)]);
+  diapos.forEach(x => { x.classList.remove("activa"); x.setAttribute("aria-hidden", "true"); });
+  void d.offsetWidth;
+  d.classList.add("activa"); d.setAttribute("aria-hidden", "false");
+  actual = i;
+  leyenda(obras[i], i);
+  const b = $("#barra"); b.classList.remove("corre"); void b.offsetWidth; b.classList.add("corre");
+  const next = diapos[(i + 1) % obras.length].querySelector(".cuadro"); next.loading = "eager";
+  programar();
+}
+function programar() { clearTimeout(timer); if (!pausado) timer = setTimeout(() => mostrar(actual + 1), DUR); }
+function pausar(v) {
+  pausado = v; document.body.classList.toggle("pausado", v);
+  $("#play").setAttribute("aria-label", v ? "Reproducir" : "Pausar");
+  $("#ico-play").innerHTML = v ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+  if (v) clearTimeout(timer); else { const b = $("#barra"); b.classList.remove("corre"); void b.offsetWidth; b.classList.add("corre"); programar(); }
+}
+function aviso(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("ver"), 1200); }
+
+$("#ant").onclick = () => mostrar(actual - 1);
+$("#sig").onclick = () => mostrar(actual + 1);
+$("#play").onclick = () => { pausar(!pausado); aviso(pausado ? "En pausa" : "Reproduciendo"); };
+$("#son").onclick = async () => {
+  const au = $("#audio");
+  try {
+    if (tocando) au.pause(); else await au.play();
+    tocando = !tocando;
+  } catch (e) { aviso("No se pudo reproducir la música"); return; }
+  $("#son").setAttribute("aria-label", tocando ? "Silenciar música" : "Activar música");
+  $("#ico-son").innerHTML = tocando
+    ? '<path d="M4 9v6h4l5 4V5L8 9zm11.5 3A4.5 4.5 0 0 0 13 8v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>'
+    : '<path d="M4 9v6h4l5 4V5L8 9zm12.5 3 2.8-2.8-1.1-1.1-2.8 2.8-2.8-2.8-1.1 1.1 2.8 2.8-2.8 2.8 1.1 1.1 2.8-2.8 2.8 2.8 1.1-1.1z"/>';
+};
+$("#escena").addEventListener("click", e => { if (e.target.classList.contains("cuadro")) abrirPanel("ficha", actual); });
+
+/* deslizar en móvil */
+let x0 = null;
+$("#escena").addEventListener("touchstart", e => x0 = e.touches[0].clientX, {passive:true});
+$("#escena").addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1)); x0 = null; });
+
+/* ---- menú ---- */
+function menu(v) {
+  document.body.classList.toggle("abierto", v);
+  $("#btn-menu").setAttribute("aria-expanded", v);
+  $("#btn-menu-txt").textContent = v ? "Cerrar" : "Menú";
+  $("#menu").setAttribute("aria-hidden", !v);
+  if (v) { pausar(true); setTimeout(() => $("#nav button").focus(), 400); }
+  else if (!$("#panel").classList.contains("ver")) pausar(false);
+}
+$("#btn-menu").onclick = () => menu(!document.body.classList.contains("abierto"));
+$("#logo").onclick = e => { e.preventDefault(); cerrarPanel(); menu(false); };
+$("#nav").addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]"); if (!b) return;
+  if (b.dataset.ir === "inicio") return menu(false);
+  abrirPanel(b.dataset.ir);
+});
+
+/* ---- paneles ---- */
+const thumb = (o, i) => `<button data-obra="${i}" style="--i:${i}"><img src="${src(o)}" alt="" loading="lazy"><b>${esc(o.titulo || "Sin título")}</b><span>${esc(artista(o.artista)?.nombre || "Colectivo Artina Qhanapa")}</span></button>`;
+const VISTAS = {
+  obras: () => `<h2 id="panel-tit">Obras</h2><div class="rejilla">${obras.map(thumb).join("")}</div>`,
+  artistas: () => `<h2 id="panel-tit">Artistas</h2><div class="artistas">${D.artistas.map(a => {
+    const suyas = obras.map((o, i) => [o, i]).filter(([o]) => o.artista === a.id);
+    const ini = a.nombre.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    const retrato = `<div class="retrato"><span class="ini">${esc(ini)}</span>${a.foto ? `<img src="${esc(a.foto)}" alt="${esc(a.nombre)}" loading="lazy" onerror="this.outerHTML='<span class=pend>Foto pendiente</span>'">` : `<span class="pend">Foto pendiente</span>`}</div>`;
+    return `<article>${retrato}<div><h3>${esc(a.nombre)}</h3><div class="disc">${esc(a.disciplina)}</div>${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ""}
+      ${suyas.length ? `<div class="mini">${suyas.map(([o, i]) => `<button data-obra="${i}" aria-label="Ver ${esc(o.titulo)}"><img src="${src(o)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}</div></article>`;
+  }).join("")}</div>`,
+  exposiciones: () => `<h2 id="panel-tit">Exposiciones</h2><div class="texto"><p>Aquí irán las exposiciones virtuales del colectivo (próximas, en curso y finalizadas), con su catálogo para hojear, igual que en la web actual.</p><p>En este prototipo la sección es un marcador de lugar.</p></div>`,
+  comprar: () => `<h2 id="panel-tit">Cómo comprar</h2><div class="texto"><p><strong>1.</strong> Elige una obra y escríbenos por WhatsApp.</p><p><strong>2.</strong> Paga con Yape, Plin o transferencia bancaria.</p><p><strong>3.</strong> ${esc(D.ventas.envios)}</p><a class="whats" href="${waLink("Hola, quisiera comprar una obra de Artina Qhanapa.")}">Escribir por WhatsApp · ${esc(D.ventas.whatsapp)}</a></div>`,
+  nosotros: () => `<h2 id="panel-tit">Nosotros</h2><div class="texto"><p>${esc(D.colectivo.historia)}</p><p><strong>${esc(D.colectivo.ciudad)}</strong></p><p>WhatsApp: ${esc(D.ventas.whatsapp)}<br><a href="${esc(D.colectivo.facebook)}" style="color:var(--hueso)">Facebook del colectivo</a></p><a class="whats" href="${waLink("Hola, quisiera comunicarme con Artina Qhanapa.")}">Escribir por WhatsApp</a></div>`,
+  ficha: i => {
+    const o = obras[i], a = artista(o.artista);
+    const precio = o.titulo ? (o.disponible ? (o.precio ? `S/ ${o.precio}` : "Precio a consultar") : "Vendida / no disponible") : "";
+    return `<div class="detalle"><img src="${src(o)}" alt="${esc(o.titulo || "Obra del colectivo")}"><div>
+      <h2 id="panel-tit">${esc(o.titulo || "Sin título")}</h2>
+      ${a ? `<dl><dt>Artista</dt><dd>${esc(a.nombre)}</dd><dt>Técnica</dt><dd>${esc(o.tecnica)}</dd><dt>Medidas</dt><dd>${esc(o.medidas)}</dd><dt>Año</dt><dd>${esc(o.anio || "2026")}</dd></dl>` : `<p class="texto">Ficha por completar en el panel de administración.</p>`}
+      ${precio ? `<div class="precio">${esc(precio)}</div>` : ""}
+      ${o.disponible !== false ? `<a class="whats" href="${waLink(`Hola, me interesa la obra "${o.titulo || o.img}" de Artina Qhanapa.`)}">Consultar por WhatsApp</a>` : ""}
+    </div></div>`;
+  }
+};
+let ultimoFoco = null;
+function abrirPanel(v, i) {
+  ultimoFoco = document.activeElement;
+  $("#panel-cont").innerHTML = VISTAS[v](i);
+  const p = $("#panel"); p.scrollTop = 0; p.classList.add("ver");
+  pausar(true);
+  setTimeout(() => $("#cerrar").focus(), 50);
+}
+function cerrarPanel() {
+  const p = $("#panel"); if (!p.classList.contains("ver")) return;
+  p.classList.remove("ver");
+  if (!document.body.classList.contains("abierto")) pausar(false);
+  ultimoFoco?.focus?.();
+}
+$("#cerrar").onclick = cerrarPanel;
+$("#panel").addEventListener("click", e => {
+  const b = e.target.closest("[data-obra]"); if (!b) return;
+  const i = +b.dataset.obra;
+  $("#panel").classList.remove("ver"); menu(false); pausar(false); mostrar(i);
+});
+
+/* teclado */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if ($("#panel").classList.contains("ver")) cerrarPanel(); else menu(false); return; }
+  if ($("#panel").classList.contains("ver") || document.body.classList.contains("abierto")) return;
+  if (e.key === "ArrowRight") mostrar(actual + 1);
+  else if (e.key === "ArrowLeft") mostrar(actual - 1);
+  else if (e.key === " ") { e.preventDefault(); $("#play").click(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else if (!pausado) programar(); });
+
+cargar().then(() => {
+  construir();
+  $("#cuenta-obras").textContent = obras.length + " obras";
+  $("#cuenta-art").textContent = D.artistas.length + " artistas";
+  $("#wa-menu").href = waLink("Hola, vi la web de Artina Qhanapa y quisiera información.");
+  $("#wa-menu").textContent = D.ventas.whatsapp;
+  $("#fb-menu").href = D.colectivo.facebook;
+  mostrar(0);
+});
+}
+</script>
+</body>
+</html>
