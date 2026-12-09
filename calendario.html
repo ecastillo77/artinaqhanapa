@@ -197,8 +197,10 @@ dialog[open] { animation: abrir .3s cubic-bezier(.2,.7,.2,1); }
     <nav class="menu" aria-label="Secciones">
       <a href="./#obras">Obras</a>
       <a href="./#artistas">Artistas</a>
+      <a href="./#responsabilidad">Responsabilidad social</a>
       <a href="calendario.html" aria-current="page">Agenda cultural</a>
-      <a href="#publica">Publica tu evento</a>
+      <a href="./#comprar">Cómo comprar</a>
+      <a href="./#contacto">Contacto</a>
     </nav>
   </div>
 </header>
@@ -337,6 +339,8 @@ dialog[open] { animation: abrir .3s cubic-bezier(.2,.7,.2,1); }
   // ---------- carga ----------
   fetch("datos.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({})).then(async (datos) => {
     wsp = String(datos?.ventas?.whatsapp || "").replace(/\D/g, "");
+    // Mismo menú que la página principal: "Exposiciones" aparece si hay exposiciones
+    if ((datos?.exposiciones || []).some(x => x.titulo)) document.querySelector("nav.menu")?.insertAdjacentHTML("afterbegin", '<a href="./#exposiciones">Exposiciones</a>');
     let lista = Array.isArray(datos?.eventos) ? datos.eventos.filter(e => e.publicado !== false) : [];
     if (!lista.length) {
       try { lista = await fetch("eventos-ejemplo.json", { cache: "no-cache" }).then(r => r.json()); $("aviso-ejemplo").hidden = false; } catch (e) { lista = []; }
