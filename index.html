@@ -81,6 +81,16 @@ h2 { font: 700 clamp(1.7rem, 3.2vw, 2.5rem)/1.05 var(--f-display); text-transfor
 .filtros button { font: 500 .85rem/1 var(--f-texto); padding: .55rem .95rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; }
 .filtros button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
 .filtros .cuenta { font-family: var(--f-ficha); opacity: .7; margin-left: .3rem; }
+.filtro-artista { position: relative; display: inline-flex; align-items: center; }
+.filtro-artista select { appearance: none; -webkit-appearance: none; font: 500 .85rem/1 var(--f-texto); padding: .55rem 2.1rem .55rem .95rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; max-width: 16rem; text-overflow: ellipsis; }
+.filtro-artista::after { content: "▾"; position: absolute; right: .85rem; pointer-events: none; font-size: .8rem; color: inherit; }
+.filtro-artista select:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.filtro-artista.activo select { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.filtro-artista.activo::after { color: #fff; }
+.galeria-vacia { margin: 1.5rem auto; text-align: center; }
+.sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ver-obras-artista { justify-self: start; margin-top: .35rem; font: 600 .78rem/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: var(--rojo); background: none; border: 0; padding: .2rem 0; cursor: pointer; }
+.ver-obras-artista:hover { text-decoration: underline; }
 .controles { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .flechas { display: flex; gap: .4rem; align-items: center; }
 .flecha { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); font: 400 1.2rem/1 var(--f-texto); cursor: pointer; display: grid; place-items: center; }
@@ -414,6 +424,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       <div class="cabecera-bloque">
         <h2>Obras</h2>
         <div class="controles">
+          <label class="filtro-artista" id="filtro-artista-caja"><span class="sr-solo">Elegir artista</span><select id="filtro-artista"></select></label>
           <div class="filtros" role="group" aria-label="Filtrar por tipo" id="filtros"></div>
           <div class="flechas">
             <span class="progreso" id="progreso" aria-live="polite"></span>
@@ -560,12 +571,27 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     }
 
     // Filtros
-    let filtro = "todas";
-    const cuenta = (t) => obras.filter(o => t === "todas" || o.tipo === t).length;
-    const tipos = ["todas", ...Object.keys(TIPOS).filter(t => cuenta(t))];
+    let filtro = "todas", filtroArtista = "";
+    const deArtista = (o) => !filtroArtista || o.artista_id === filtroArtista;
+    const cuenta = (t) => obras.filter(o => deArtista(o) && (t === "todas" || o.tipo === t)).length;
+    const tipos = ["todas", ...Object.keys(TIPOS).filter(t => obras.some(o => o.tipo === t))];
     function pintarFiltros() {
-      $("filtros").innerHTML = tipos.map(t => `<button type="button" data-filtro="${t}" aria-pressed="${t === filtro}">${t === "todas" ? "Todas" : TIPOS[t]}<span class="cuenta">${cuenta(t)}</span></button>`).join("");
+      $("filtros").innerHTML = tipos.filter(t => t === "todas" || cuenta(t)).map(t => `<button type="button" data-filtro="${t}" aria-pressed="${t === filtro}">${t === "todas" ? "Todas" : TIPOS[t]}<span class="cuenta">${cuenta(t)}</span></button>`).join("");
+      $("filtro-artista-caja").classList.toggle("activo", !!filtroArtista);
     }
+    // Selector de artista
+    const conObras = Object.values(artistas).map(a => ({ a, n: obras.filter(o => o.artista_id === a.id).length })).filter(x => x.n)
+      .sort((x, y) => x.a.nombre.trim().localeCompare(y.a.nombre.trim(), "es"));
+    $("filtro-artista").innerHTML = `<option value="">Todos los artistas (${obras.length})</option>` +
+      conObras.map(({ a, n }) => `<option value="${esc(a.id)}">${esc(a.nombre.trim())} (${n})</option>`).join("");
+    if (conObras.length < 2) $("filtro-artista-caja").hidden = true;
+    function elegirArtista(id) {
+      filtroArtista = artistas[id] ? id : "";
+      $("filtro-artista").value = filtroArtista;
+      if (!cuenta(filtro)) filtro = "todas";
+      pintarFiltros(); pintarGaleria(); reiniciarAuto();
+    }
+    $("filtro-artista").addEventListener("change", (e) => elegirArtista(e.target.value));
     $("filtros").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-filtro]"); if (!b) return;
       filtro = b.dataset.filtro; pintarFiltros(); pintarGaleria();
@@ -575,7 +601,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     // Carrusel animado: la obra del centro se destaca, avanza sola y se pausa al interactuar
     const gal = $("galeria");
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const visibles = () => obras.filter(o => filtro === "todas" || o.tipo === filtro);
+    const visibles = () => obras.filter(o => deArtista(o) && (filtro === "todas" || o.tipo === filtro));
     const items = () => [...gal.querySelectorAll(".obra")];
     let activa = 0, pausado = false, usuarioPauso = false, enVista = true;
 
@@ -649,7 +675,8 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
 
     function pintarGaleria() {
       const lista = visibles();
-      gal.innerHTML = lista.map((o, i) => `
+      gal.innerHTML = lista.length ? "" : `<p class="pendiente galeria-vacia">No hay obras con este filtro.</p>`;
+      if (lista.length) gal.innerHTML = lista.map((o, i) => `
         <figure class="obra" style="--retraso:${Math.min(i, 6) * 70}ms">
           <button type="button" data-id="${esc(o.id)}" aria-label="Ver ficha de ${esc(o.titulo)}">
             <span class="marco"><img src="${esc(o.imagenes[0])}" alt="${esc(o.titulo)}"><span class="ver">Ver obra</span></span>
@@ -727,6 +754,11 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     reiniciarAuto();
 
     // Artistas
+    $("lista-artistas").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-artista]"); if (!b) return;
+      elegirArtista(b.dataset.artista);
+      $("obras").scrollIntoView({ behavior: reducido ? "auto" : "smooth" });
+    });
     const lista = Object.values(artistas);
     $("lista-artistas").innerHTML = lista.length
       ? `<div class="lista-artistas">${lista.map(a => {
@@ -736,7 +768,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
             <h3>${esc(a.nombre)}</h3>
             ${a.disciplina ? `<p class="artista-disc">${esc(a.disciplina)}</p>` : ""}
             ${a.descripcion ? `<div class="desc-caja"><p class="artista-desc">${esc(a.descripcion)}</p><span class="leer-mas" aria-hidden="true">Leer todo</span><div class="desc-tip" role="tooltip">${esc(a.descripcion)}</div></div>` : ""}
-            ${n ? `<p class="artista-obras">${n} obra${n === 1 ? "" : "s"} en la galería</p>` : ""}
+            ${n ? `<p class="artista-obras">${n} obra${n === 1 ? "" : "s"} en la galería</p><button type="button" class="ver-obras-artista" data-artista="${esc(a.id)}">Ver sus obras →</button>` : ""}
           </article>`;
         }).join("")}</div>`
       : `<div class="artistas-vacio"><strong>Muy pronto.</strong> Aquí presentaremos a cada artista del colectivo, con su foto, lo que hace y sus obras.</div>`;
