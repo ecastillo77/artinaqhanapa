@@ -369,13 +369,6 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
 .visor-rs .cerrar { position: absolute; top: .5rem; right: .5rem; }
 </style>
 
-<div class="aviso" id="aviso">
-  <div class="envoltura">
-    <span>Versión de prueba · los títulos son provisionales y faltan artistas y precios</span>
-    <button type="button" id="cerrar-aviso">Ocultar</button>
-  </div>
-</div>
-
 <div class="fondo" id="fondo" aria-hidden="true"></div>
 <div class="mosaico" aria-hidden="true"></div>
 <header class="sitio">
@@ -534,12 +527,6 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
   const pendiente = (txt) => `<span class="pendiente">${txt}</span>`;
   const soles = (n) => "S/ " + Number(n).toLocaleString("es-PE", { minimumFractionDigits: 0 });
   const TIPOS = { pintura: "Pinturas", escultura: "Esculturas" };
-
-  try { if (localStorage.getItem("aviso-oculto") === "1") $("aviso").hidden = true; } catch (e) {}
-  $("cerrar-aviso").addEventListener("click", () => {
-    $("aviso").hidden = true;
-    try { localStorage.setItem("aviso-oculto", "1"); } catch (e) {}
-  });
 
   fetch("datos.json", { cache: "no-cache" }).then(r => r.json()).then(iniciar).catch(() => {
     $("galeria").innerHTML = '<p class="pendiente">No se pudieron cargar las obras. Revisa que el archivo datos.json esté junto a esta página.</p>';
