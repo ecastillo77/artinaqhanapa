@@ -19,3 +19,8 @@ Cada exposición de `datos.json` (`exposiciones`) aparece en la sección Exposic
 `calendario.html` es la agenda de eventos culturales de la ciudad: vista de lista y de mes, filtros por fecha (hoy, fin de semana, 7 días, mes) y por tipo, búsqueda, solo gratis, destacados, ficha con mapa, "Agregar a mi calendario" (Google o .ics), compartir por WhatsApp y enlace directo `calendario.html#evento=<id>`.
 Los eventos están en `datos.json` (`eventos`) y se editan en la pestaña **Agenda cultural** del panel; sus imágenes se guardan en `agenda/`. Las exposiciones del colectivo aparecen solas en la agenda.
 Mientras `eventos` esté vacío, la agenda muestra `eventos-ejemplo.json` con un aviso de "eventos de ejemplo".
+
+## Responsabilidad social
+
+La sección **Responsabilidad social** (`#responsabilidad`) muestra las visitas y actividades del colectivo con la comunidad (por ejemplo, la visita a la aldea San Pedro): estado (próximamente, próxima visita o realizada, según la fecha), lugar, descripción, botón "Quiero apoyar" por WhatsApp y galería de fotos que se abre en grande.
+Los datos están en `datos.json` (`responsabilidad`) y se editan en la pestaña **Responsabilidad social** del panel, donde se pueden subir varias fotos a la vez, ordenarlas y quitarlas; las fotos se guardan en `responsabilidad/`.

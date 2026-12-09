@@ -179,6 +179,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       <button type="button" role="tab" data-tab="obras" aria-selected="true">Obras<span class="cuenta" id="n-obras"></span></button>
       <button type="button" role="tab" data-tab="artistas" aria-selected="false">Artistas<span class="cuenta" id="n-artistas"></span></button>
       <button type="button" role="tab" data-tab="exposiciones" aria-selected="false">Exposiciones<span class="cuenta" id="n-expos"></span></button>
+      <button type="button" role="tab" data-tab="responsabilidad" aria-selected="false">Responsabilidad social<span class="cuenta" id="n-rs"></span></button>
       <button type="button" role="tab" data-tab="agenda" aria-selected="false">Agenda cultural<span class="cuenta" id="n-eventos"></span></button>
       <button type="button" role="tab" data-tab="colectivo" aria-selected="false">Colectivo y ventas</button>
     </div>
@@ -218,6 +219,18 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       <ul id="lista-expos"></ul>
     </aside>
     <div id="ficha-expo"></div>
+  </section>
+
+  <!-- Responsabilidad social -->
+  <section class="envoltura editor" id="tab-responsabilidad" hidden>
+    <aside class="lista">
+      <div class="lista-cab">
+        <span class="nota">Visitas y actividades</span>
+        <button class="boton chico principal" type="button" id="nueva-rs">+ Nueva</button>
+      </div>
+      <ul id="lista-rs"></ul>
+    </aside>
+    <div id="ficha-rs"></div>
   </section>
 
   <!-- Agenda cultural -->
@@ -336,7 +349,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     baseSha = ref.object.sha;
     const arch = await gh(`/contents/datos.json?ref=${baseSha}`);
     datos = JSON.parse(b64aTexto(arch.content)); datosSha = arch.sha;
-    datos.colectivo ??= {}; datos.ventas ??= {}; datos.artistas ??= []; datos.obras ??= []; datos.exposiciones ??= []; datos.eventos ??= [];
+    datos.colectivo ??= {}; datos.ventas ??= {}; datos.artistas ??= []; datos.obras ??= []; datos.exposiciones ??= []; datos.eventos ??= []; datos.responsabilidad ??= [];
     datos.artistas = datos.artistas.filter(a => a.nombre || a.foto || a.descripcion);   // quita la ficha vacía de ejemplo
     original = JSON.stringify(datos);
     pendientes.clear(); borrar.clear(); archivosOriginales.clear();
@@ -344,6 +357,8 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     datos.artistas.forEach(a => a.foto && archivosOriginales.add(a.foto));
     datos.exposiciones.forEach(e => e.afiche && archivosOriginales.add(e.afiche));
     selExpo = datos.exposiciones[0]?.id || null;
+    datos.responsabilidad.forEach(a => (a.fotos || []).forEach(r => archivosOriginales.add(r)));
+    selRs = datos.responsabilidad[0]?.id || null;
     datos.eventos.forEach(e => e.imagen && archivosOriginales.add(e.imagen));
     selEvento = proximoEvento();
     selObra = datos.obras[0]?.id || null; selArtista = datos.artistas[0]?.id || null;
@@ -359,7 +374,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     $("guardar").disabled = !c;
     $("aviso-cambios").hidden = !c;
     if (c) $("aviso-texto").textContent = "Tienes cambios sin publicar" + (pendientes.size ? ` (incluye ${pendientes.size} foto${pendientes.size > 1 ? "s" : ""} nueva${pendientes.size > 1 ? "s" : ""})` : "") + ". Toca \"Guardar y publicar\" para que aparezcan en la web.";
-    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.length; $("n-expos").textContent = datos.exposiciones.length; $("n-eventos").textContent = datos.eventos.length;
+    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.length; $("n-expos").textContent = datos.exposiciones.length; $("n-eventos").textContent = datos.eventos.length; $("n-rs").textContent = datos.responsabilidad.length;
   }
   window.addEventListener("beforeunload", (e) => { if (hayCambios()) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -367,11 +382,11 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
     tab = b.dataset.tab;
     document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["obras", "artistas", "exposiciones", "agenda", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
+    ["obras", "artistas", "exposiciones", "responsabilidad", "agenda", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
     pintarTodo();
   }));
 
-  function pintarTodo() { pintarObras(); pintarArtistas(); pintarExpos(); pintarEventos(); pintarColectivo(); marcarCambios(); }
+  function pintarTodo() { pintarObras(); pintarArtistas(); pintarExpos(); pintarRs(); pintarEventos(); pintarColectivo(); marcarCambios(); }
 
   // ---------- obras ----------
   const nombreArtista = (id) => datos.artistas.find(a => a.id === id)?.nombre || "";
@@ -665,6 +680,94 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     pintarExpos(); marcarCambios(); $("e-titulo").focus();
   });
 
+  // ---------- responsabilidad social ----------
+  let selRs = null;
+  function pintarRs() {
+    $("lista-rs").innerHTML = datos.responsabilidad.map(a => {
+      const img = (a.fotos || [])[0];
+      return `<li><button type="button" class="item" data-rs="${esc(a.id)}" aria-current="${a.id === selRs}">
+        ${img ? `<img class="miniatura" src="${esc(srcDe(img))}" alt="" loading="lazy">` : `<span class="miniatura vacia">R</span>`}
+        <span class="item-texto"><span class="item-titulo">${esc(a.titulo || "Sin título")}</span>
+        <span class="item-meta">${esc(fechaCorta(a.fecha) || "fecha por confirmar")} · ${(a.fotos || []).length} fotos</span></span></button></li>`;
+    }).join("") || `<li class="nota" style="padding:1rem">Aún no hay actividades. Crea la primera con <b>+ Nueva</b>.</li>`;
+    pintarFichaRs();
+  }
+  $("lista-rs").addEventListener("click", (e) => { const b = e.target.closest("[data-rs]"); if (b) { selRs = b.dataset.rs; pintarRs(); irAFicha("ficha-rs"); } });
+
+  function pintarFichaRs() {
+    const a = datos.responsabilidad.find(x => x.id === selRs);
+    const cont = $("ficha-rs");
+    if (!a) { cont.innerHTML = `<div class="vacio">Elige una actividad de la lista o crea una nueva con <b>+ Nueva</b>.</div>`; return; }
+    a.fotos ??= [];
+    const i = datos.responsabilidad.indexOf(a);
+    const campo = (k, etq, tipo = "text", extra = "") => `<div class="campo"><label for="r-${k}">${etq}</label><input type="${tipo}" id="r-${k}" data-campo="${k}" value="${esc(a[k])}" ${extra}></div>`;
+    cont.innerHTML = `
+      <div class="ficha">
+        <div class="ficha-cab">
+          <h2>${esc(a.titulo || "Nueva actividad")}</h2>
+          <div class="acciones">
+            <a class="boton chico" href="./#responsabilidad" target="_blank" rel="noopener" title="Abre la versión publicada">Ver en la web</a>
+            <button class="boton chico peligro" type="button" id="eliminar-rs">Eliminar</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:1rem;min-width:0">
+          ${campo("titulo", "Título", "text", 'placeholder="Visita a la aldea San Pedro"')}
+          <div class="fila">${campo("fecha", "Fecha (déjala vacía si aún no está confirmada)", "date")}${campo("lugar", "Lugar", "text", 'placeholder="Aldea San Pedro"')}</div>
+          <div class="campo"><label for="r-descripcion">Descripción</label><textarea id="r-descripcion" data-campo="descripcion" rows="4" placeholder="Qué hicimos o qué haremos, con quiénes, qué llevamos…">${esc(a.descripcion)}</textarea></div>
+        </div>
+        <div class="campo"><span class="etq">Fotos (${a.fotos.length}) · la primera sale como miniatura</span>
+          ${a.fotos.length ? `<ol class="orden-expo">${a.fotos.map((f, k) => `<li>
+            <img class="miniatura" src="${esc(srcDe(f))}" alt=""><span class="item-texto"><span class="item-titulo">Foto ${k + 1}</span></span>
+            <span class="acciones"><button class="boton chico" type="button" data-mover="${k}" data-paso="-1" ${k === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="boton chico" type="button" data-mover="${k}" data-paso="1" ${k === a.fotos.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button><button class="boton chico peligro" type="button" data-quitar="${k}" aria-label="Quitar foto">×</button></span></li>`).join("")}</ol>` : `<p class="nota">Aún no hay fotos. En la web se muestra un aviso de que pronto se compartirán.</p>`}
+          <div class="subir" style="margin-top:.6rem;max-width:280px"><button class="boton chico" type="button" style="width:100%">+ Agregar fotos</button><input type="file" accept="image/*" multiple id="fotos-rs" aria-label="Elegir fotos"></div>
+          <p class="nota">Puedes elegir varias a la vez. Se reducen solas para que la web cargue rápido.</p>
+        </div>
+      </div>`;
+    cont.querySelectorAll("[data-campo]").forEach(el => el.addEventListener("input", () => {
+      a[el.dataset.campo] = el.value.trim() === "" ? "" : el.value;
+      const b = document.querySelector(`#lista-rs [data-rs="${CSS.escape(a.id)}"]`);
+      if (b) { b.querySelector(".item-titulo").textContent = a.titulo || "Sin título"; b.querySelector(".item-meta").textContent = `${fechaCorta(a.fecha) || "fecha por confirmar"} · ${a.fotos.length} fotos`; }
+      const h = cont.querySelector("h2"); if (h) h.textContent = a.titulo || "Nueva actividad";
+      marcarCambios();
+    }));
+    cont.querySelectorAll("[data-mover]").forEach(b => b.addEventListener("click", () => {
+      const k = +b.dataset.mover, j = k + Number(b.dataset.paso);
+      [a.fotos[k], a.fotos[j]] = [a.fotos[j], a.fotos[k]];
+      pintarRs(); marcarCambios();
+    }));
+    cont.querySelectorAll("[data-quitar]").forEach(b => b.addEventListener("click", () => {
+      const [ruta] = a.fotos.splice(+b.dataset.quitar, 1);
+      quitarFoto(ruta);
+      pintarRs(); marcarCambios();
+    }));
+    $("fotos-rs").addEventListener("change", async (ev) => {
+      const archivos = [...ev.target.files]; if (!archivos.length) return;
+      let n = 0;
+      for (const f of archivos) {
+        try {
+          const p = await prepararFoto(f);
+          const ruta = `responsabilidad/${slug(a.titulo || a.id)}-${sello()}-${++n}.jpg`;
+          pendientes.set(ruta, p); a.fotos.push(ruta);
+        } catch (err) { avisar(`${f.name}: ${err.message}`, "error"); }
+      }
+      if (n) avisar(`${n} foto${n > 1 ? "s" : ""} lista${n > 1 ? "s" : ""}. Se subirán al guardar.`);
+      pintarRs(); marcarCambios();
+    });
+    confirmarDoble($("eliminar-rs"), () => {
+      [...a.fotos].forEach(r => quitarFoto(r));
+      datos.responsabilidad.splice(i, 1);
+      selRs = datos.responsabilidad[Math.min(i, datos.responsabilidad.length - 1)]?.id || null;
+      avisar("Actividad eliminada. Se quitará de la web al guardar.");
+      pintarRs(); marcarCambios();
+    });
+  }
+  $("nueva-rs").addEventListener("click", () => {
+    let n = datos.responsabilidad.length + 1, id;
+    do { id = "rs-" + n++; } while (datos.responsabilidad.some(x => x.id === id));
+    datos.responsabilidad.unshift({ id, titulo: "", fecha: "", lugar: "", descripcion: "", fotos: [] }); selRs = id;
+    pintarRs(); marcarCambios(); $("r-titulo").focus();
+  });
+
   // ---------- agenda cultural ----------
   const CATEGORIAS = [["artes-visuales", "Artes visuales"], ["musica", "Música"], ["teatro", "Teatro"], ["danza", "Danza"], ["cine", "Cine"],
     ["literatura", "Literatura"], ["talleres", "Talleres"], ["festividades", "Fiestas y tradiciones"], ["patrimonio", "Museos y patrimonio"], ["otros", "Otros"]];
@@ -815,8 +918,8 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   function quitarFoto(ruta) {
     if (!ruta) return;
     if (pendientes.has(ruta)) { URL.revokeObjectURL(pendientes.get(ruta).url); pendientes.delete(ruta); return; }
-    const enUso = datos.obras.filter(o => o.imagenes?.includes(ruta)).length + datos.artistas.filter(a => a.foto === ruta).length + datos.exposiciones.filter(e => e.afiche === ruta).length + datos.eventos.filter(e => e.imagen === ruta).length;
-    if (enUso <= 1 && archivosOriginales.has(ruta) && /^(obras|artistas|exposiciones|agenda)\//.test(ruta)) borrar.add(ruta);
+    const enUso = datos.obras.filter(o => o.imagenes?.includes(ruta)).length + datos.artistas.filter(a => a.foto === ruta).length + datos.exposiciones.filter(e => e.afiche === ruta).length + datos.eventos.filter(e => e.imagen === ruta).length + datos.responsabilidad.filter(a => (a.fotos || []).includes(ruta)).length;
+    if (enUso <= 1 && archivosOriginales.has(ruta) && /^(obras|artistas|exposiciones|agenda|responsabilidad)\//.test(ruta)) borrar.add(ruta);
   }
   function confirmarDoble(boton, accion, texto) {
     let armado = false, t; const orig = boton.textContent;
@@ -864,6 +967,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       datos.artistas.forEach(a => a.foto && archivosOriginales.add(a.foto));
       datos.exposiciones.forEach(e => e.afiche && archivosOriginales.add(e.afiche));
       datos.eventos.forEach(e => e.imagen && archivosOriginales.add(e.imagen));
+      datos.responsabilidad.forEach(a => (a.fotos || []).forEach(r => archivosOriginales.add(r)));
       borrar.forEach(r => archivosOriginales.delete(r));
       pendientes.clear(); borrar.clear(); original = JSON.stringify(datos);
       pintarTodo();

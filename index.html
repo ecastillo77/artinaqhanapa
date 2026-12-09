@@ -222,7 +222,16 @@ header.sitio, section.bloque, footer { background: rgba(255,252,248,.84); backdr
 .artista-foto.vacia { display: grid; place-items: center; font: 700 3rem/1 var(--f-display); color: #fff; background: linear-gradient(135deg, var(--rojo), var(--naranja)); }
 .artista h3 { margin: 0; font: 700 1.05rem/1.25 var(--f-display); text-transform: uppercase; letter-spacing: .01em; }
 .artista-disc { margin: 0; color: var(--rojo); font-weight: 600; font-size: .92rem; }
-.artista-desc { margin: 0; color: var(--tinta-suave); font-size: .92rem; }
+.artista-desc { margin: 0; color: var(--tinta-suave); font-size: .92rem; white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+.desc-caja { position: relative; }
+.desc-caja.larga { cursor: help; border-radius: 3px; }
+.desc-caja.larga:focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; }
+.leer-mas { display: none; margin-top: .3rem; font: 600 .74rem/1 var(--f-display); letter-spacing: .04em; color: var(--rojo); }
+.desc-caja.larga .leer-mas { display: inline-block; }
+.desc-tip { position: absolute; z-index: 20; left: -.6rem; right: -.6rem; top: calc(100% + .5rem); background: var(--tinta); color: #fff; font-size: .88rem; line-height: 1.5; padding: .9rem 1rem; border-radius: 6px; box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); white-space: pre-line; max-height: 60vh; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease, visibility .18s; }
+.desc-tip::before { content: ""; position: absolute; top: -6px; left: 1.4rem; width: 12px; height: 12px; background: var(--tinta); transform: rotate(45deg); }
+.desc-caja.larga:hover .desc-tip, .desc-caja.larga:focus .desc-tip, .desc-caja.larga.abierta .desc-tip { opacity: 1; visibility: visible; transform: none; }
+.artista:has(.desc-caja.larga:hover), .artista:has(.desc-caja.larga:focus), .artista:has(.desc-caja.abierta) { position: relative; z-index: 5; }
 .artista-obras { margin: 0; font: .76rem/1.4 var(--f-ficha); color: var(--tinta-suave); }
 
 /* Exposiciones */
@@ -336,6 +345,28 @@ dialog.libro[open] { display: flex; flex-direction: column; }
 .libro-pie .barra-libro { width: min(260px, 50vw); height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
 .libro-pie .barra-libro span { display: block; height: 100%; background: var(--naranja); transition: width .5s ease; }
 @media (max-width: 760px) { .libro-nav { top: auto; bottom: calc(.3rem + env(safe-area-inset-bottom, 0px)); transform: none; width: 2.6rem; height: 2.6rem; } .libro-pie { padding-inline: 4rem; white-space: nowrap; } #libro-ayuda { display: none; } }
+/* Responsabilidad social */
+.rs-intro { color: var(--tinta-suave); max-width: 44rem; margin: -.5rem 0 1.75rem; }
+.rs-lista { display: grid; gap: 1.5rem; }
+.rs { background: var(--papel); border: 1px solid var(--linea); padding: clamp(1rem, 3vw, 2rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(1.25rem, 4vw, 3rem); align-items: start; }
+.rs h3 { font: 700 clamp(1.4rem, 3vw, 2.2rem)/1.05 var(--f-display); text-transform: uppercase; letter-spacing: -.01em; margin: .9rem 0 .5rem; text-wrap: balance; }
+.rs .descr { color: var(--tinta-suave); margin: 0; white-space: pre-line; }
+.rs-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; }
+.rs-fotos button { all: unset; cursor: zoom-in; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: var(--linea); position: relative; }
+.rs-fotos button:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.rs-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.rs-fotos button:hover img { transform: scale(1.04); }
+.rs-fotos .mas { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,17,16,.55); color: #fff; font: 600 1.2rem var(--f-display); }
+.rs-sin-fotos { border: 1px dashed var(--linea); padding: 2rem 1.25rem; text-align: center; color: var(--tinta-suave); display: grid; gap: .6rem; justify-items: center; }
+.rs-sin-fotos img { width: 72px; opacity: .85; }
+.rs .acciones { margin-top: 1.2rem; }
+@media (max-width: 760px) { .rs { grid-template-columns: 1fr; } }
+dialog.visor-rs { padding: 0; border: 0; background: #0e0c0b; max-width: min(1100px, 100vw); max-height: 100dvh; width: 100%; color: #fff; }
+dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
+.visor-rs figure { margin: 0; position: relative; display: grid; place-items: center; min-height: 50vh; }
+.visor-rs figure img { max-width: 100%; max-height: calc(100dvh - 3.5rem); object-fit: contain; display: block; }
+.visor-rs figcaption { padding: .7rem 1rem; font: .82rem/1.4 var(--f-ficha); color: #cbbfb6; text-align: center; }
+.visor-rs .cerrar { position: absolute; top: .5rem; right: .5rem; }
 </style>
 
 <div class="aviso" id="aviso">
@@ -353,6 +384,7 @@ dialog.libro[open] { display: flex; flex-direction: column; }
     <nav class="menu" aria-label="Secciones">
       <a href="#obras">Obras</a>
       <a href="#artistas">Artistas</a>
+      <a href="#responsabilidad">Responsabilidad social</a>
       <a href="calendario.html">Agenda cultural</a>
       <a href="#comprar">Cómo comprar</a>
       <a href="#contacto">Contacto</a>
@@ -415,6 +447,14 @@ dialog.libro[open] { display: flex; flex-direction: column; }
     </div>
   </section>
 
+  <section class="bloque" id="responsabilidad">
+    <div class="envoltura">
+      <div class="cabecera-bloque"><h2>Responsabilidad social</h2></div>
+      <p class="rs-intro">El arte también se comparte. Llevamos talleres, materiales y actividades a comunidades de Tacna para que más niñas, niños y familias se acerquen al arte.</p>
+      <div class="rs-lista" id="lista-rs"></div>
+    </div>
+  </section>
+
   <section class="bloque" id="comprar">
     <div class="envoltura">
       <div class="cabecera-bloque guia"><h2>Cómo comprar una obra</h2><img class="mascota" src="marca/mascota.png" alt="" width="476" height="600"></div>
@@ -461,6 +501,16 @@ dialog.libro[open] { display: flex; flex-direction: column; }
       <p class="nota" id="ficha-nota"></p>
     </div>
   </div>
+</dialog>
+
+<dialog class="visor-rs" id="visor-rs" aria-label="Fotos de la actividad">
+  <button class="cerrar" type="button" id="visor-cerrar" aria-label="Cerrar">×</button>
+  <figure>
+    <button class="nav-ficha ant" type="button" id="visor-ant" aria-label="Foto anterior">←</button>
+    <img id="visor-img" alt="">
+    <button class="nav-ficha sig" type="button" id="visor-sig" aria-label="Foto siguiente">→</button>
+  </figure>
+  <figcaption id="visor-pie"></figcaption>
 </dialog>
 
 <dialog class="libro" id="libro" aria-labelledby="libro-tit">
@@ -698,12 +748,91 @@ dialog.libro[open] { display: flex; flex-direction: column; }
             ${a.foto ? `<img class="artista-foto" src="${esc(a.foto)}" alt="${esc(a.nombre)}" loading="lazy">` : `<div class="artista-foto vacia" aria-hidden="true">${esc(a.nombre.trim().charAt(0).toUpperCase())}</div>`}
             <h3>${esc(a.nombre)}</h3>
             ${a.disciplina ? `<p class="artista-disc">${esc(a.disciplina)}</p>` : ""}
-            ${a.descripcion ? `<p class="artista-desc">${esc(a.descripcion)}</p>` : ""}
+            ${a.descripcion ? `<div class="desc-caja"><p class="artista-desc">${esc(a.descripcion)}</p><span class="leer-mas" aria-hidden="true">Leer todo</span><div class="desc-tip" role="tooltip">${esc(a.descripcion)}</div></div>` : ""}
             ${n ? `<p class="artista-obras">${n} obra${n === 1 ? "" : "s"} en la galería</p>` : ""}
           </article>`;
         }).join("")}</div>`
       : `<div class="artistas-vacio"><strong>Muy pronto.</strong> Aquí presentaremos a cada artista del colectivo, con su foto, lo que hace y sus obras.</div>`;
 
+
+    // Descripciones largas: 7 líneas y el texto completo en un tooltip
+    (function descripcionesLargas() {
+      const cajas = [...document.querySelectorAll("#lista-artistas .desc-caja")];
+      if (!cajas.length) return;
+      function medir() {
+        cajas.forEach((c, k) => {
+          const p = c.querySelector(".artista-desc"), tip = c.querySelector(".desc-tip");
+          const larga = p.scrollHeight > p.clientHeight + 2;
+          c.classList.toggle("larga", larga);
+          tip.id = "desc-tip-" + k;
+          if (larga) { c.tabIndex = 0; c.setAttribute("aria-describedby", tip.id); }
+          else { c.removeAttribute("tabindex"); c.removeAttribute("aria-describedby"); c.classList.remove("abierta"); }
+        });
+      }
+      medir();
+      if (document.fonts?.ready) document.fonts.ready.then(medir);
+      let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(medir, 150); });
+      document.addEventListener("click", (ev) => {
+        const c = ev.target.closest(".desc-caja.larga");
+        cajas.forEach(x => { if (x !== c) x.classList.remove("abierta"); });
+        if (c && !ev.target.closest(".desc-tip")) c.classList.toggle("abierta");
+      });
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { cajas.forEach(x => x.classList.remove("abierta")); document.activeElement?.closest?.(".desc-caja")?.blur(); } });
+    })();
+
+    // ---------- Responsabilidad social ----------
+    (function responsabilidad() {
+      const MESES_RS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      const fechaLarga = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${+m[3]} de ${MESES_RS[+m[2] - 1]} de ${m[1]}` : ""; };
+      const t = new Date(), hoy = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      const acts = (d.responsabilidad || []).filter(a => a.titulo);
+      const futura = (a) => !a.fecha || a.fecha >= hoy;
+      const lista = [...acts.filter(futura).sort((a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999")),
+                     ...acts.filter(a => !futura(a)).sort((a, b) => b.fecha.localeCompare(a.fecha))];
+      if (!lista.length) {
+        $("lista-rs").innerHTML = `<div class="artistas-vacio"><strong>Muy pronto.</strong> Aquí compartiremos nuestras visitas y actividades con la comunidad, con sus fotos.</div>`;
+        return;
+      }
+      const MAX = 8;
+      $("lista-rs").innerHTML = lista.map(a => {
+        const fotos = (a.fotos || []).filter(Boolean);
+        const st = !a.fecha ? { k: "proxima", t: "Próximamente" } : a.fecha > hoy ? { k: "proxima", t: "Próxima visita" } : a.fecha === hoy ? { k: "en-curso", t: "Hoy" } : { k: "finalizada", t: "Realizada" };
+        const datosRs = [["Fecha", fechaLarga(a.fecha) || "Por confirmar"], ["Lugar", a.lugar]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+        const msg = `Hola, quiero saber más sobre "${a.titulo}" de Artina Qhanapa y cómo puedo apoyar.`;
+        return `<article class="rs" id="rs-${esc(a.id)}">
+          <div>
+            <span class="estado-expo ${st.k}">${st.t}</span>
+            <h3>${esc(a.titulo)}</h3>
+            ${a.descripcion ? `<p class="descr">${esc(a.descripcion)}</p>` : ""}
+            <dl class="expo-datos">${datosRs}</dl>
+            ${waBase && st.k !== "finalizada" ? `<div class="acciones"><a class="boton chico" href="${esc(waBase + "?text=" + encodeURIComponent(msg))}" target="_blank" rel="noopener">Quiero apoyar</a></div>` : ""}
+          </div>
+          ${fotos.length
+            ? `<div class="rs-fotos">${fotos.slice(0, MAX).map((f, k) => `<button type="button" data-rs="${esc(a.id)}" data-k="${k}" aria-label="Ver foto ${k + 1} de ${fotos.length}"><img src="${esc(f)}" alt="" loading="lazy">${k === MAX - 1 && fotos.length > MAX ? `<span class="mas">+${fotos.length - MAX}</span>` : ""}</button>`).join("")}</div>`
+            : `<div class="rs-sin-fotos"><img src="marca/mascota.png" alt=""><span>${st.k === "finalizada" ? "Pronto subiremos las fotos de esta actividad." : "Después de la visita compartiremos aquí las fotos."}</span></div>`}
+        </article>`;
+      }).join("");
+
+      const visor = $("visor-rs");
+      let act = null, k = 0;
+      function mostrar() {
+        const fotos = act.fotos.filter(Boolean);
+        k = (k + fotos.length) % fotos.length;
+        $("visor-img").src = fotos[k]; $("visor-img").alt = `${act.titulo}, foto ${k + 1}`;
+        $("visor-pie").textContent = `${act.titulo} · ${k + 1} de ${fotos.length}`;
+        $("visor-ant").hidden = $("visor-sig").hidden = fotos.length < 2;
+      }
+      $("lista-rs").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-rs]"); if (!b) return;
+        act = lista.find(a => a.id === b.dataset.rs); k = +b.dataset.k; mostrar();
+        if (typeof visor.showModal === "function") visor.showModal(); else visor.setAttribute("open", "");
+      });
+      $("visor-ant").addEventListener("click", () => { k--; mostrar(); });
+      $("visor-sig").addEventListener("click", () => { k++; mostrar(); });
+      $("visor-cerrar").addEventListener("click", () => visor.close());
+      visor.addEventListener("click", (ev) => { if (ev.target === visor) visor.close(); });
+      visor.addEventListener("keydown", (ev) => { if (ev.key === "ArrowLeft") { k--; mostrar(); } if (ev.key === "ArrowRight") { k++; mostrar(); } });
+    })();
 
     // ---------- Exposiciones ----------
     (function exposiciones() {
