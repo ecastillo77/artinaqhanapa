@@ -24,3 +24,7 @@ Mientras `eventos` esté vacío, la agenda muestra `eventos-ejemplo.json` con un
 
 La sección **Responsabilidad social** (`#responsabilidad`) muestra las visitas y actividades del colectivo con la comunidad (por ejemplo, la visita a la aldea San Pedro): estado (próximamente, próxima visita o realizada, según la fecha), lugar, descripción, botón "Quiero apoyar" por WhatsApp y galería de fotos que se abre en grande.
 Los datos están en `datos.json` (`responsabilidad`) y se editan en la pestaña **Responsabilidad social** del panel, donde se pueden subir varias fotos a la vez, ordenarlas y quitarlas; las fotos se guardan en `responsabilidad/`.
+
+## Estadísticas de visitas
+
+La web usa Cloudflare Web Analytics (sin cookies). El código está al final de `index.html` y de `calendario.html` (el panel `admin.html` no se mide). Las estadísticas se ven en dash.cloudflare.com → Web Analytics → artinaqhanapa.com.
