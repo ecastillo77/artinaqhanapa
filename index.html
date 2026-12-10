@@ -1,8 +1,52 @@
+<html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Artina Qhanapa</title>
+<title>Artina Qhanapa | Colectivo de arte en Tacna, Perú: pinturas y esculturas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Colectivo de artistas de Tacna, Perú. Pintura y escultura con envíos a todo el Perú.">
+<meta name="description" content="Artina Qhanapa es un colectivo de artistas plásticos de Tacna, Perú. Mira y compra pinturas y esculturas originales por WhatsApp, con envíos a todo el Perú. Exposiciones virtuales y agenda cultural.">
+<link rel="canonical" href="https://www.artinaqhanapa.com/">
+<meta name="theme-color" content="#fffcf8">
+<link rel="icon" href="marca/icono.png" type="image/png">
+<link rel="apple-touch-icon" href="marca/icono.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Artina Qhanapa">
+<meta property="og:locale" content="es_PE">
+<meta property="og:url" content="https://www.artinaqhanapa.com/">
+<meta property="og:title" content="Artina Qhanapa · Arte hecho en Tacna, para tu casa">
+<meta property="og:description" content="Colectivo de artistas plásticos de Tacna, Perú. Pinturas y esculturas originales con envíos a todo el Perú.">
+<meta property="og:image" content="https://www.artinaqhanapa.com/marca/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Artina Qhanapa junto a una obra del colectivo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.artinaqhanapa.com/#colectivo",
+      "name": "Artina Qhanapa",
+      "alternateName": "Colectivo de arte Artina Qhanapa",
+      "description": "Colectivo de artistas plásticos de Tacna, Perú. Artina Qhanapa deriva del aymara: el arte a través de la luz.",
+      "url": "https://www.artinaqhanapa.com/",
+      "logo": "https://www.artinaqhanapa.com/marca/logo.png",
+      "image": "https://www.artinaqhanapa.com/marca/compartir.jpg",
+      "address": { "@type": "PostalAddress", "addressLocality": "Tacna", "addressRegion": "Tacna", "addressCountry": "PE" },
+      "areaServed": { "@type": "Country", "name": "Perú" },
+      "sameAs": ["https://www.facebook.com/p/Artina-Qhanapa-61591239882374/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.artinaqhanapa.com/#web",
+      "url": "https://www.artinaqhanapa.com/",
+      "name": "Artina Qhanapa",
+      "inLanguage": "es-PE",
+      "publisher": { "@id": "https://www.artinaqhanapa.com/#colectivo" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -561,13 +605,15 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     $("datos-contacto").innerHTML = contacto.join("<br>");
 
     const nombreArtista = (o) => artistas[o.artista_id]?.nombre || "";
+    // Texto alternativo de cada obra (ayuda a Google Imágenes)
+    const altObra = (o) => [o.titulo, (o.tipo === "escultura" ? "escultura" : "pintura") + (nombreArtista(o) ? " de " + nombreArtista(o).trim() : ""), "colectivo Artina Qhanapa, Tacna"].join(", ");
     const metaCorta = (o) => [nombreArtista(o) || "Artista por confirmar", o.precio_soles ? soles(o.precio_soles) : null].filter(Boolean).join(" · ");
     const num = (o) => "N.º " + String(o.id).replace(/\D/g, "").padStart(2, "0");
 
     // Obra destacada
     const dest = obras.find(o => o.id === "obra-12") || obras[0];
     if (dest && $("destacada")) {
-      $("destacada").innerHTML = `<button type="button" data-id="${esc(dest.id)}"><img src="${esc(dest.imagenes[0])}" alt="${esc(dest.titulo)}"></button><figcaption>${num(dest)} · ${esc(dest.titulo)}</figcaption>`;
+      $("destacada").innerHTML = `<button type="button" data-id="${esc(dest.id)}"><img src="${esc(dest.imagenes[0])}" alt="${esc(altObra(dest))}"></button><figcaption>${num(dest)} · ${esc(dest.titulo)}</figcaption>`;
     }
 
     // Filtros
@@ -679,7 +725,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       if (lista.length) gal.innerHTML = lista.map((o, i) => `
         <figure class="obra" style="--retraso:${Math.min(i, 6) * 70}ms">
           <button type="button" data-id="${esc(o.id)}" aria-label="Ver ficha de ${esc(o.titulo)}">
-            <span class="marco"><img src="${esc(o.imagenes[0])}" alt="${esc(o.titulo)}"><span class="ver">Ver obra</span></span>
+            <span class="marco"><img src="${esc(o.imagenes[0])}" alt="${esc(altObra(o))}" loading="lazy"><span class="ver">Ver obra</span></span>
           </button>
           <figcaption class="cartela">
             <span class="num">${num(o)}</span>
@@ -764,7 +810,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       ? `<div class="lista-artistas">${lista.map(a => {
           const n = obras.filter(o => o.artista_id === a.id).length;
           return `<article class="artista">
-            ${a.foto ? `<img class="artista-foto" src="${esc(a.foto)}" alt="${esc(a.nombre)}" loading="lazy">` : `<div class="artista-foto vacia" aria-hidden="true">${esc(a.nombre.trim().charAt(0).toUpperCase())}</div>`}
+            ${a.foto ? `<img class="artista-foto" src="${esc(a.foto)}" alt="${esc(a.nombre + ", artista de Artina Qhanapa")}" loading="lazy">` : `<div class="artista-foto vacia" aria-hidden="true">${esc(a.nombre.trim().charAt(0).toUpperCase())}</div>`}
             <h3>${esc(a.nombre)}</h3>
             ${a.disciplina ? `<p class="artista-disc">${esc(a.disciplina)}</p>` : ""}
             ${a.descripcion ? `<div class="desc-caja"><p class="artista-desc">${esc(a.descripcion)}</p><span class="leer-mas" aria-hidden="true">Leer todo</span><div class="desc-tip" role="tooltip">${esc(a.descripcion)}</div></div>` : ""}
@@ -974,7 +1020,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
           const vendida = o.disponible === false;
           const msg = `Hola, me interesa la obra "${o.titulo}" (${num(o)}) de la exposición "${e.titulo}".`;
           pp.push({ html: `<div class="pag pag-obra">
-            <div class="lienzo"><img src="${esc(o.imagenes[0])}" alt="${esc(o.titulo)}" loading="lazy"></div>
+            <div class="lienzo"><img src="${esc(o.imagenes[0])}" alt="${esc(altObra(o))}" loading="lazy"></div>
             <span class="num">${num(o)} · Obra ${k + 1} de ${lista.length}</span>
             <h5>${esc(o.titulo)}</h5>
             <span class="meta">${esc(nombreArtista(o) || "Artista por confirmar")}${meta ? "<br>" + esc(meta) : ""}</span>
@@ -1120,7 +1166,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       const o = obras.find(x => x.id === id); if (!o) return;
       actual = id;
       const fim = $("ficha-img"); fim.style.animation = "none"; void fim.offsetWidth; fim.style.animation = "";
-      $("ficha-img").src = o.imagenes[0]; $("ficha-img").alt = o.titulo;
+      $("ficha-img").src = o.imagenes[0]; $("ficha-img").alt = altObra(o);
       $("ficha-num").textContent = num(o) + " · " + (o.tipo === "escultura" ? "Escultura" : "Pintura");
       $("ficha-titulo").textContent = o.titulo;
       $("ficha-descr").textContent = o.descripcion || "";

@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agenda cultural de Tacna · Artina Qhanapa</title>
+<title>Agenda cultural de Tacna: qué hacer esta semana | Artina Qhanapa</title>
 <meta name="description" content="Qué hacer en Tacna: exposiciones, música, teatro, danza, cine, talleres y fiestas. Agenda cultural del colectivo Artina Qhanapa.">
+<link rel="canonical" href="https://www.artinaqhanapa.com/calendario.html">
+<meta name="theme-color" content="#fffcf8">
+<link rel="icon" href="marca/icono.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Artina Qhanapa">
+<meta property="og:locale" content="es_PE">
+<meta property="og:url" content="https://www.artinaqhanapa.com/calendario.html">
+<meta property="og:title" content="Agenda cultural de Tacna">
+<meta property="og:description" content="Exposiciones, música, teatro, danza, cine, talleres y fiestas en Tacna. Todo en un solo lugar.">
+<meta property="og:image" content="https://www.artinaqhanapa.com/marca/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -365,6 +378,27 @@ dialog[open] { animation: abrir .3s cubic-bezier(.2,.7,.2,1); }
     const txt = "Hola, quiero publicar un evento en la agenda cultural de Tacna:\n\nNombre:\nFecha y hora:\nLugar:\nPrecio:\nOrganiza:\nDescripción:\n(Adjunto foto o afiche)";
     $("enlace-publica").href = wsp ? `https://wa.me/51${wsp}?text=${encodeURIComponent(txt)}` : "https://www.facebook.com/p/Artina-Qhanapa-61591239882374/";
     pintarChips(); pintar(); abrirDesdeHash();
+    // Datos estructurados de eventos para Google (solo eventos reales, no los de ejemplo)
+    try {
+      if ($("aviso-ejemplo").hidden) {
+        const base = location.origin + location.pathname, abs = (u) => u ? new URL(u, location.href).href : undefined;
+        const desde = new Date(); desde.setHours(0, 0, 0, 0);
+        const ld = eventos.filter(e => e._fin >= desde).slice(0, 60).map(e => ({
+          "@type": "Event", name: e.titulo, startDate: e.fecha_inicio, endDate: e.fecha_fin || e.fecha_inicio,
+          eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          location: { "@type": "Place", name: e.lugar || "Tacna", address: { "@type": "PostalAddress", streetAddress: e.direccion || undefined, addressLocality: "Tacna", addressRegion: "Tacna", addressCountry: "PE" } },
+          description: e.descripcion || undefined, image: abs(e.imagen) ? [abs(e.imagen)] : undefined,
+          organizer: e.organizador ? { "@type": "Organization", name: e.organizador } : undefined,
+          isAccessibleForFree: esGratis(e) || undefined,
+          url: base + "#evento=" + encodeURIComponent(e.id)
+        }));
+        if (ld.length) {
+          const sc = document.createElement("script"); sc.type = "application/ld+json";
+          sc.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": ld });
+          document.head.appendChild(sc);
+        }
+      }
+    } catch (err) {}
   });
 
   // ---------- chips ----------

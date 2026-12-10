@@ -28,3 +28,10 @@ Los datos están en `datos.json` (`responsabilidad`) y se editan en la pestaña 
 ## Estadísticas de visitas
 
 La web usa Cloudflare Web Analytics (sin cookies). El código está al final de `index.html` y de `calendario.html` (el panel `admin.html` no se mide). Las estadísticas se ven en dash.cloudflare.com → Web Analytics → artinaqhanapa.com.
+
+## Posicionamiento en Google (SEO)
+
+- Cada página tiene título, descripción, dirección canónica y vista previa para compartir (`marca/compartir.jpg`, 1200 x 630).
+- La página principal declara los datos del colectivo para Google (schema.org `Organization`); la agenda genera los datos de cada evento (`Event`) al cargar.
+- Las fotos de las obras llevan texto alternativo con título, tipo y artista.
+- `robots.txt` deja fuera el panel y el prototipo; `sitemap.xml` lista las páginas públicas. Si se agrega una página nueva, súmala al sitemap.
