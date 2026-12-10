@@ -579,6 +579,26 @@
       "destacado": true,
       "fuente": "https://www.eltakana.net/agenda-en-tacna-de-la-semana-del-lunes-7-al-domingo-13-de-diciembre-del-2026/",
       "auto": true
+    },
+    {
+      "id": "auto-2026-12-rock-night-la-frendzon",
+      "titulo": "Rock Night: La Frendzon en vivo",
+      "categoria": "musica",
+      "fecha_inicio": "2026-12-12",
+      "fecha_fin": "",
+      "hora": "Desde las 22:30",
+      "lugar": "Villa Furia (café bar)",
+      "direccion": "Tacna",
+      "mapa": "",
+      "precio": "Gratis",
+      "entradas": "",
+      "organizador": "Villa Furia",
+      "publico": "Mayores de edad",
+      "descripcion": "Noche de rock con la banda La Frendzon: punk rock, hard rock, metal, nu metal y alternativo. Ingreso libre. Reserva de mesas al 980 589 206.",
+      "imagen": "",
+      "destacado": false,
+      "fuente": "https://www.instagram.com/villafuria.pe/",
+      "auto": true
     }
   ],
   "responsabilidad": [
