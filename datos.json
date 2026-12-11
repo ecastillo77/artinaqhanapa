@@ -500,6 +500,22 @@
         "obras/obra-30-261210-192855.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-31",
+      "titulo": "Mata amores",
+      "tipo": "escultura",
+      "artista_id": "artista-11",
+      "tecnica": "Caña a presión",
+      "medidas": "30 x 11 x 25 cm.",
+      "anio": "",
+      "precio_soles": 350,
+      "disponible": true,
+      "descripcion": "Obra que representa a un hombre en forma de un insecto, celoso de otro hombre normal que logró conquistar el corazón de su ex amada, representada por una flor. Y que al no soportar esa escena coge una lanza y logra matar a ambos.",
+      "imagenes": [
+        "obras/obra-31-261210-193223.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
