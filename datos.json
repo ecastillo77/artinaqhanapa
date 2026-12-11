@@ -246,6 +246,22 @@
       ]
     },
     {
+      "id": "obra-27",
+      "titulo": "Arcángel Jehudiel ",
+      "tipo": "pintura",
+      "artista_id": "artista-2",
+      "tecnica": "Óleo",
+      "medidas": "70 x 45 cm.",
+      "anio": "2026",
+      "precio_soles": 250,
+      "disponible": true,
+      "descripcion": "Su nombre quiere decir agradecido con Dios, es el ángel que representa el trabajo del hombre.\nEl sincretismo de la escuela cusqueña une del estilo barroco renacentista europeo con la tradición andina cusqueña ena época virreinal.",
+      "imagenes": [
+        "obras/obra-27-261210-063606.jpg"
+      ],
+      "titulo_es_provisional": false
+    },
+    {
       "id": "obra-23",
       "titulo": "El sonido del mar",
       "tipo": "pintura",
@@ -434,22 +450,6 @@
       "descripcion": "Escena costumbrista que retrata la arquitectura rural andina y sus caminos de tierra mojada. El contraste entre las sombras de las construcciones y la luminosidad del paisaje del fondo genera una composición acogedora, con gran riqueza de texturas y matices.",
       "imagenes": [
         "obras/obra-26-261201-194843.jpg"
-      ],
-      "titulo_es_provisional": false
-    },
-    {
-      "id": "obra-27",
-      "titulo": "Arcángel Jehudiel ",
-      "tipo": "pintura",
-      "artista_id": "artista-2",
-      "tecnica": "Óleo",
-      "medidas": "70 x 45 cm.",
-      "anio": "2026",
-      "precio_soles": 250,
-      "disponible": true,
-      "descripcion": "Su nombre quiere decir agradecido con Dios, es el ángel que representa el trabajo del hombre.\nEl sincretismo de la escuela cusqueña une del estilo barroco renacentista europeo con la tradición andina cusqueña ena época virreinal.",
-      "imagenes": [
-        "obras/obra-27-261210-063606.jpg"
       ],
       "titulo_es_provisional": false
     }
