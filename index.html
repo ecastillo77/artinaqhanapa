@@ -189,6 +189,11 @@ dialog.ampliada .lamina img { max-height: calc(100dvh - 24px); cursor: zoom-out;
 /* Artistas */
 .artistas-vacio { border: 1px dashed var(--linea); padding: 2rem; max-width: 44rem; color: var(--tinta-suave); background: var(--papel); }
 .artistas-vacio strong { color: var(--tinta); }
+.invitados { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
+.invitados-cab { display: flex; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.invitados-cab h3 { margin: 0; font: 700 clamp(1.2rem, 2.2vw, 1.6rem)/1.1 var(--f-display); text-transform: uppercase; letter-spacing: -.005em; }
+.invitados-cab h3::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--naranja); margin-right: .45em; vertical-align: .08em; }
+.invitados-cab p { margin: 0; color: var(--tinta-suave); font-size: .92rem; }
 .lista-artistas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
 
 /* Cómo comprar */
@@ -636,7 +641,11 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     const conObras = Object.values(artistas).map(a => ({ a, n: obras.filter(o => o.artista_id === a.id).length })).filter(x => x.n)
       .sort((x, y) => x.a.nombre.trim().localeCompare(y.a.nombre.trim(), "es"));
     $("filtro-artista").innerHTML = `<option value="">Todos los artistas (${obras.length})</option>` +
-      conObras.map(({ a, n }) => `<option value="${esc(a.id)}">${esc(a.nombre.trim())} (${n})</option>`).join("");
+      (() => {
+        const opc = (xs) => xs.map(({ a, n }) => `<option value="${esc(a.id)}">${esc(a.nombre.trim())} (${n})</option>`).join("");
+        const miembros = conObras.filter(x => !x.a.invitado), invitados = conObras.filter(x => x.a.invitado);
+        return invitados.length ? `<optgroup label="Artistas del colectivo">${opc(miembros)}</optgroup><optgroup label="Artistas invitados">${opc(invitados)}</optgroup>` : opc(miembros);
+      })();
     if (conObras.length < 2) $("filtro-artista-caja").hidden = true;
     function elegirArtista(id) {
       filtroArtista = artistas[id] ? id : "";
@@ -811,19 +820,21 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       elegirArtista(b.dataset.artista);
       $("obras").scrollIntoView({ behavior: reducido ? "auto" : "smooth" });
     });
-    const lista = Object.values(artistas);
-    $("lista-artistas").innerHTML = lista.length
-      ? `<div class="lista-artistas">${lista.map(a => {
-          const n = obras.filter(o => o.artista_id === a.id).length;
-          return `<article class="artista">
-            ${a.foto ? `<img class="artista-foto" src="${esc(a.foto)}" alt="${esc(a.nombre + ", artista de Artina Qhanapa")}" loading="lazy">` : `<div class="artista-foto vacia" aria-hidden="true">${esc(a.nombre.trim().charAt(0).toUpperCase())}</div>`}
-            <h3>${esc(a.nombre)}</h3>
-            ${a.disciplina ? `<p class="artista-disc">${esc(a.disciplina)}</p>` : ""}
-            ${a.descripcion ? `<div class="desc-caja"><p class="artista-desc">${esc(a.descripcion)}</p><span class="leer-mas" aria-hidden="true">Leer todo</span><div class="desc-tip" role="tooltip">${esc(a.descripcion)}</div></div>` : ""}
-            ${n ? `<p class="artista-obras">${n} obra${n === 1 ? "" : "s"} en la galería</p><button type="button" class="ver-obras-artista" data-artista="${esc(a.id)}">Ver sus obras →</button>` : ""}
-          </article>`;
-        }).join("")}</div>`
-      : `<div class="artistas-vacio"><strong>Muy pronto.</strong> Aquí presentaremos a cada artista del colectivo, con su foto, lo que hace y sus obras.</div>`;
+    const tarjetaArtista = (a) => {
+      const n = obras.filter(o => o.artista_id === a.id).length;
+      return `<article class="artista">
+        ${a.foto ? `<img class="artista-foto" src="${esc(a.foto)}" alt="${esc(a.nombre + (a.invitado ? ", artista invitado de Artina Qhanapa" : ", artista de Artina Qhanapa"))}" loading="lazy">` : `<div class="artista-foto vacia" aria-hidden="true">${esc(a.nombre.trim().charAt(0).toUpperCase())}</div>`}
+        <h3>${esc(a.nombre)}</h3>
+        ${a.disciplina ? `<p class="artista-disc">${esc(a.disciplina)}</p>` : ""}
+        ${a.descripcion ? `<div class="desc-caja"><p class="artista-desc">${esc(a.descripcion)}</p><span class="leer-mas" aria-hidden="true">Leer todo</span><div class="desc-tip" role="tooltip">${esc(a.descripcion)}</div></div>` : ""}
+        ${n ? `<p class="artista-obras">${n} obra${n === 1 ? "" : "s"} en la galería</p><button type="button" class="ver-obras-artista" data-artista="${esc(a.id)}">Ver sus obras →</button>` : ""}
+      </article>`;
+    };
+    const lista = Object.values(artistas).filter(a => !a.invitado), invitados = Object.values(artistas).filter(a => a.invitado);
+    $("lista-artistas").innerHTML = (lista.length
+      ? `<div class="lista-artistas">${lista.map(tarjetaArtista).join("")}</div>`
+      : `<div class="artistas-vacio"><strong>Muy pronto.</strong> Aquí presentaremos a cada artista del colectivo, con su foto, lo que hace y sus obras.</div>`)
+      + (invitados.length ? `<div class="invitados" id="artistas-invitados"><div class="invitados-cab"><h3>Artistas invitados</h3><p>Artistas que comparten sus obras con el colectivo</p></div><div class="lista-artistas">${invitados.map(tarjetaArtista).join("")}</div></div>` : "");
 
 
     // Descripciones largas: 7 líneas y el texto completo en un tooltip

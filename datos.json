@@ -71,17 +71,19 @@
     },
     {
       "id": "artista-9",
-      "nombre": "Carlos Ramirez (ARTISTA INVITADO)",
+      "nombre": "Carlos Ramirez",
       "disciplina": "Pintura en óleo, acrílico y acuarela",
       "descripcion": "Artista visual y pintor impresionista originario de Tacna, Perú, reconocido por su trabajo en el paisajismo y su destacada trayectoria en concursos nacionales de pintura rápida.\n\nTrabaja con técnicas como el óleo, el acrílico y la acuarela sobre lienzo.\nSus obras retratan principalmente paisajes rurales y urbanos, calles tradicionales y escenas costumbristas tanto de Tacna como de las distintas regiones del Perú que recorre.",
-      "foto": "artistas/artista-9-261127-120758.jpg"
+      "foto": "artistas/artista-9-261127-120758.jpg",
+      "invitado": true
     },
     {
       "id": "artista-11",
-      "nombre": "Rene Alanoca Tarqui (ARTISTA INVITADO)",
+      "nombre": "Rene Alanoca Tarqui",
       "disciplina": "Escultor de caña a presión",
       "descripcion": "Artista visual tacneño dedicado desde 1997 al estudio y aprovechamiento integral de la caña hueca (Arundo donax). Autor de la técnica escultórica “Caña a Presión” e Ingeniero en Informática y Sistemas por la UNJBG.  Pionero del arte en caña hueca en la escultura, su trabajo tiene presencia internacional en varios países que poseen este recurso natural en su territorio. Ha recibido diversos reconocimientos que nutren su actividad cultural. Realizó 10 exposiciones individuales y más de 50 colectivas, participó en ferias internacionales de arte popular como RURAQ MAKI del Ministerio de Cultura y DE NUESTRAS MANOS del Ministerio de Comercio Exterior y Turismo. ",
-      "foto": "artistas/rene-alanoca-tarqui-artista-invitado-261210-224333.jpg"
+      "foto": "artistas/rene-alanoca-tarqui-artista-invitado-261210-224333.jpg",
+      "invitado": true
     }
   ],
   "obras": [

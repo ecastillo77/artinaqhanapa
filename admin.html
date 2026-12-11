@@ -178,6 +178,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     <div class="envoltura" role="tablist">
       <button type="button" role="tab" data-tab="obras" aria-selected="true">Obras<span class="cuenta" id="n-obras"></span></button>
       <button type="button" role="tab" data-tab="artistas" aria-selected="false">Artistas<span class="cuenta" id="n-artistas"></span></button>
+      <button type="button" role="tab" data-tab="invitados" aria-selected="false">Artistas invitados<span class="cuenta" id="n-invitados"></span></button>
       <button type="button" role="tab" data-tab="exposiciones" aria-selected="false">Exposiciones<span class="cuenta" id="n-expos"></span></button>
       <button type="button" role="tab" data-tab="responsabilidad" aria-selected="false">Responsabilidad social<span class="cuenta" id="n-rs"></span></button>
       <button type="button" role="tab" data-tab="agenda" aria-selected="false">Agenda cultural<span class="cuenta" id="n-eventos"></span></button>
@@ -207,6 +208,18 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
       <ul id="lista-artistas"></ul>
     </aside>
     <div id="ficha-artista"></div>
+  </section>
+
+  <!-- Artistas invitados -->
+  <section class="envoltura editor" id="tab-invitados" hidden>
+    <aside class="lista">
+      <div class="lista-cab">
+        <span class="nota">Artistas invitados</span>
+        <button class="boton chico principal" type="button" id="nuevo-invitado">+ Nuevo</button>
+      </div>
+      <ul id="lista-invitados"></ul>
+    </aside>
+    <div id="ficha-invitado"></div>
   </section>
 
   <!-- Exposiciones -->
@@ -275,7 +288,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let token = "", datos = null, original = "", baseSha = "", datosSha = "", tab = "obras";
-  let selObra = null, selArtista = null, selExpo = null, selEvento = null;
+  let selObra = null, selExpo = null, selEvento = null;
   const pendientes = new Map();   // ruta -> { b64, url }
   const borrar = new Set();       // rutas de fotos a eliminar del repositorio
   const archivosOriginales = new Set();
@@ -361,7 +374,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     selRs = datos.responsabilidad[0]?.id || null;
     datos.eventos.forEach(e => e.imagen && archivosOriginales.add(e.imagen));
     selEvento = proximoEvento();
-    selObra = datos.obras[0]?.id || null; selArtista = datos.artistas[0]?.id || null;
+    selObra = datos.obras[0]?.id || null; sel.miembros = sel.invitados = null;
     $("estado").innerHTML = soloLectura ? `Conectado <b>solo para leer</b>` : `Conectado a <b>${esc(REPO)}</b>`;
     $("aviso-permiso").hidden = !soloLectura;
     pintarTodo();
@@ -374,7 +387,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     $("guardar").disabled = !c;
     $("aviso-cambios").hidden = !c;
     if (c) $("aviso-texto").textContent = "Tienes cambios sin publicar" + (pendientes.size ? ` (incluye ${pendientes.size} foto${pendientes.size > 1 ? "s" : ""} nueva${pendientes.size > 1 ? "s" : ""})` : "") + ". Toca \"Guardar y publicar\" para que aparezcan en la web.";
-    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.length; $("n-expos").textContent = datos.exposiciones.length; $("n-eventos").textContent = datos.eventos.length; $("n-rs").textContent = datos.responsabilidad.length;
+    $("n-obras").textContent = datos.obras.length; $("n-artistas").textContent = datos.artistas.filter(a => !a.invitado).length; $("n-invitados").textContent = datos.artistas.filter(a => a.invitado).length; $("n-expos").textContent = datos.exposiciones.length; $("n-eventos").textContent = datos.eventos.length; $("n-rs").textContent = datos.responsabilidad.length;
   }
   window.addEventListener("beforeunload", (e) => { if (hayCambios()) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -382,7 +395,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
     tab = b.dataset.tab;
     document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["obras", "artistas", "exposiciones", "responsabilidad", "agenda", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
+    ["obras", "artistas", "invitados", "exposiciones", "responsabilidad", "agenda", "colectivo"].forEach(t => $("tab-" + t).hidden = t !== tab);
     pintarTodo();
   }));
 
@@ -411,7 +424,11 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
     const cont = $("ficha-obra");
     if (!o) { cont.innerHTML = `<div class="vacio">Elige una obra de la lista o crea una nueva con <b>+ Nueva</b>.</div>`; return; }
     const i = datos.obras.indexOf(o);
-    const opcArt = `<option value="">— Sin asignar —</option>` + datos.artistas.map(a => `<option value="${esc(a.id)}" ${a.id === o.artista_id ? "selected" : ""}>${esc(a.nombre || "(sin nombre)")}</option>`).join("");
+    const opcDe = (xs) => xs.map(a => `<option value="${esc(a.id)}" ${a.id === o.artista_id ? "selected" : ""}>${esc(a.nombre || "(sin nombre)")}</option>`).join("");
+    const invit = datos.artistas.filter(a => a.invitado);
+    const opcArt = `<option value="">— Sin asignar —</option>` + (invit.length
+      ? `<optgroup label="Artistas del colectivo">${opcDe(datos.artistas.filter(a => !a.invitado))}</optgroup><optgroup label="Artistas invitados">${opcDe(invit)}</optgroup>`
+      : opcDe(datos.artistas));
     const foto = o.imagenes?.[0];
     cont.innerHTML = `
       <div class="ficha">
@@ -490,90 +507,114 @@ ${TIPOS_OBRA.map(([k, n]) => `<option value="${k}" ${(o.tipo || "pintura") === k
     $("o-titulo").focus();
   });
 
-  // ---------- artistas ----------
-  function pintarArtistas() {
-    $("lista-artistas").innerHTML = datos.artistas.map(a => {
+  // ---------- artistas (del colectivo e invitados) ----------
+  // Las dos pestañas usan la misma lista datos.artistas; las invitadas llevan "invitado": true.
+  const GRUPOS = {
+    miembros: { lista: "lista-artistas", ficha: "ficha-artista", p: "a", invitado: false, vacio: `Aún no hay artistas. Crea la primera con <b>+ Nueva</b>.`, elegir: `Elige una artista de la lista o crea una nueva con <b>+ Nueva</b>.`, nuevo: "Nueva artista", sobre: "Sobre la artista", mover: "Pasar a invitados" },
+    invitados: { lista: "lista-invitados", ficha: "ficha-invitado", p: "i", invitado: true, vacio: `Aún no hay artistas invitados. Agrega el primero con <b>+ Nuevo</b>.`, elegir: `Elige un artista invitado de la lista o agrega uno nuevo con <b>+ Nuevo</b>.`, nuevo: "Nuevo artista invitado", sobre: "Sobre el artista invitado", mover: "Pasar al colectivo" }
+  };
+  const sel = { miembros: null, invitados: null };
+  const delGrupo = (g) => datos.artistas.filter(a => !!a.invitado === GRUPOS[g].invitado);
+  function pintarArtistas() { pintarGrupo("miembros"); pintarGrupo("invitados"); }
+  function pintarGrupo(g) {
+    const G = GRUPOS[g], lista = delGrupo(g);
+    if (!lista.some(a => a.id === sel[g])) sel[g] = lista[0]?.id || null;
+    $(G.lista).innerHTML = lista.map(a => {
       const n = datos.obras.filter(o => o.artista_id === a.id).length;
-      return `<li><button type="button" class="item" data-artista="${esc(a.id)}" aria-current="${a.id === selArtista}">
+      return `<li><button type="button" class="item" data-artista="${esc(a.id)}" aria-current="${a.id === sel[g]}">
         ${a.foto ? `<img class="miniatura" src="${esc(srcDe(a.foto))}" alt="" loading="lazy">` : `<span class="miniatura vacia">${esc((a.nombre || "?").trim().charAt(0).toUpperCase() || "?")}</span>`}
         <span class="item-texto"><span class="item-titulo">${esc(a.nombre || "Sin nombre")}</span>
         <span class="item-meta">${esc(a.disciplina || "—")} · ${n} obra${n === 1 ? "" : "s"}</span></span></button></li>`;
-    }).join("") || `<li class="nota" style="padding:1rem">Aún no hay artistas. Crea la primera con <b>+ Nueva</b>.</li>`;
-    pintarFichaArtista();
+    }).join("") || `<li class="nota" style="padding:1rem">${G.vacio}</li>`;
+    pintarFichaArtista(g);
   }
-  $("lista-artistas").addEventListener("click", (e) => { const b = e.target.closest("[data-artista]"); if (b) { selArtista = b.dataset.artista; pintarArtistas(); irAFicha("ficha-artista"); } });
+  Object.keys(GRUPOS).forEach(g => $(GRUPOS[g].lista).addEventListener("click", (e) => { const b = e.target.closest("[data-artista]"); if (b) { sel[g] = b.dataset.artista; pintarGrupo(g); irAFicha(GRUPOS[g].ficha); } }));
 
-  function pintarFichaArtista() {
-    const a = datos.artistas.find(x => x.id === selArtista);
-    const cont = $("ficha-artista");
-    if (!a) { cont.innerHTML = `<div class="vacio">Elige una artista de la lista o crea una nueva con <b>+ Nueva</b>.</div>`; return; }
-    const i = datos.artistas.indexOf(a);
+  function pintarFichaArtista(g) {
+    const G = GRUPOS[g], p = G.p, grupo = delGrupo(g);
+    const a = datos.artistas.find(x => x.id === sel[g]);
+    const cont = $(G.ficha);
+    if (!a) { cont.innerHTML = `<div class="vacio">${G.elegir}</div>`; return; }
+    const k = grupo.indexOf(a);
     const suyas = datos.obras.filter(o => o.artista_id === a.id);
     const libres = datos.obras.filter(o => !o.artista_id);
     cont.innerHTML = `
       <div class="ficha">
         <div class="ficha-cab">
-          <h2>${esc(a.nombre || "Nueva artista")}</h2>
+          <h2 data-nombre-de="${esc(a.id)}">${esc(a.nombre || G.nuevo)}</h2>
           <div class="acciones">
-            <button class="boton chico" type="button" data-mover="-1" ${i === 0 ? "disabled" : ""}>↑ Subir</button>
-            <button class="boton chico" type="button" data-mover="1" ${i === datos.artistas.length - 1 ? "disabled" : ""}>↓ Bajar</button>
-            <button class="boton chico peligro" type="button" id="eliminar-artista">Eliminar</button>
+            <button class="boton chico" type="button" data-mover="-1" ${k === 0 ? "disabled" : ""}>↑ Subir</button>
+            <button class="boton chico" type="button" data-mover="1" ${k === grupo.length - 1 ? "disabled" : ""}>↓ Bajar</button>
+            <button class="boton chico" type="button" id="${p}-cambiar-grupo">${G.mover}</button>
+            <button class="boton chico peligro" type="button" id="${p}-eliminar">Eliminar</button>
           </div>
         </div>
         <div class="foto-campo">
           <div>
             ${a.foto ? `<img class="vista-foto" src="${esc(srcDe(a.foto))}" alt="Foto de ${esc(a.nombre)}">` : `<div class="vista-foto vacia">Sin foto</div>`}
-            <div class="subir" style="margin-top:.6rem"><button class="boton chico" type="button" style="width:100%">${a.foto ? "Cambiar foto" : "Subir foto"}</button><input type="file" accept="image/*" id="foto-artista" aria-label="Elegir foto de la artista"></div>
+            <div class="subir" style="margin-top:.6rem"><button class="boton chico" type="button" style="width:100%">${a.foto ? "Cambiar foto" : "Subir foto"}</button><input type="file" accept="image/*" id="${p}-foto" aria-label="Elegir foto"></div>
           </div>
           <div style="display:grid;gap:1rem;min-width:0">
-            <div class="campo"><label for="a-nombre">Nombre</label><input type="text" id="a-nombre" data-campo="nombre" value="${esc(a.nombre)}"></div>
-            <div class="campo"><label for="a-disciplina">Qué hace</label><input type="text" id="a-disciplina" data-campo="disciplina" value="${esc(a.disciplina)}" placeholder="Pintura al óleo, escultura…"></div>
-            <div class="campo"><label for="a-descripcion">Sobre la artista</label><textarea id="a-descripcion" data-campo="descripcion" rows="5">${esc(a.descripcion)}</textarea></div>
-            <div class="campo"><span class="etq">Obras de esta artista (${suyas.length})</span>
+            <div class="campo"><label for="${p}-nombre">Nombre</label><input type="text" id="${p}-nombre" data-campo="nombre" value="${esc(a.nombre)}"></div>
+            <div class="campo"><label for="${p}-disciplina">Qué hace</label><input type="text" id="${p}-disciplina" data-campo="disciplina" value="${esc(a.disciplina)}" placeholder="Pintura al óleo, escultura…"></div>
+            <div class="campo"><label for="${p}-descripcion">${G.sobre}</label><textarea id="${p}-descripcion" data-campo="descripcion" rows="5">${esc(a.descripcion)}</textarea></div>
+            <div class="campo"><span class="etq">Obras de ${G.invitado ? "este artista" : "esta artista"} (${suyas.length})</span>
               <div class="nota">${suyas.length ? suyas.map(o => esc(numObra(o) + " " + (o.titulo || "Sin título"))).join(" · ") : "Ninguna todavía."}</div>
               ${libres.length ? `<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem">
-                <select id="asignar-obra" aria-label="Obra sin artista" style="width:auto;flex:1;min-width:180px"><option value="">Asignarle una obra sin artista…</option>${libres.map(o => `<option value="${esc(o.id)}">${esc(numObra(o) + " " + (o.titulo || "Sin título"))}</option>`).join("")}</select>
-                <button class="boton chico" type="button" id="asignar">Asignar</button></div>` : ""}
+                <select id="${p}-asignar-obra" aria-label="Obra sin artista" style="width:auto;flex:1;min-width:180px"><option value="">Asignarle una obra sin artista…</option>${libres.map(o => `<option value="${esc(o.id)}">${esc(numObra(o) + " " + (o.titulo || "Sin título"))}</option>`).join("")}</select>
+                <button class="boton chico" type="button" id="${p}-asignar">Asignar</button></div>` : ""}
             </div>
           </div>
         </div>
       </div>`;
     cont.querySelectorAll("[data-campo]").forEach(el => el.addEventListener("input", () => { a[el.dataset.campo] = el.value; actualizarItem("artista", a); marcarCambios(); }));
     cont.querySelectorAll("[data-mover]").forEach(b => b.addEventListener("click", () => {
-      const j = i + Number(b.dataset.mover); [datos.artistas[i], datos.artistas[j]] = [datos.artistas[j], datos.artistas[i]];
-      pintarArtistas(); marcarCambios();
+      const otra = grupo[k + Number(b.dataset.mover)]; if (!otra) return;
+      const i = datos.artistas.indexOf(a), j = datos.artistas.indexOf(otra);
+      [datos.artistas[i], datos.artistas[j]] = [datos.artistas[j], datos.artistas[i]];
+      pintarGrupo(g); marcarCambios();
     }));
-    $("asignar")?.addEventListener("click", () => {
-      const o = datos.obras.find(x => x.id === $("asignar-obra").value); if (!o) return;
-      o.artista_id = a.id; pintarArtistas(); marcarCambios();
+    $(p + "-cambiar-grupo").addEventListener("click", () => {
+      const otro = g === "miembros" ? "invitados" : "miembros";
+      if (GRUPOS[otro].invitado) a.invitado = true; else delete a.invitado;
+      sel[otro] = a.id; sel[g] = null;
+      avisar(GRUPOS[otro].invitado ? `${a.nombre || "La artista"} ahora está en Artistas invitados.` : `${a.nombre || "El artista"} ahora está en Artistas del colectivo.`);
+      pintarArtistas(); marcarCambios();
     });
-    $("foto-artista").addEventListener("change", async (e) => {
+    $(p + "-asignar")?.addEventListener("click", () => {
+      const o = datos.obras.find(x => x.id === $(p + "-asignar-obra").value); if (!o) return;
+      o.artista_id = a.id; pintarGrupo(g); marcarCambios();
+    });
+    $(p + "-foto").addEventListener("change", async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try {
-        const p = await prepararFoto(f, 900);
+        const ft = await prepararFoto(f, 900);
         const ruta = `artistas/${slug(a.nombre || a.id)}-${sello()}.jpg`;
-        quitarFoto(a.foto); pendientes.set(ruta, p); a.foto = ruta;
-        avisar(`Foto lista (${p.kb} KB). Se subirá al guardar.`);
-        pintarArtistas(); marcarCambios();
+        quitarFoto(a.foto); pendientes.set(ruta, ft); a.foto = ruta;
+        avisar(`Foto lista (${ft.kb} KB). Se subirá al guardar.`);
+        pintarGrupo(g); marcarCambios();
       } catch (err) { avisar(err.message, "error"); }
     });
-    confirmarDoble($("eliminar-artista"), () => {
+    confirmarDoble($(p + "-eliminar"), () => {
       quitarFoto(a.foto);
       datos.obras.forEach(o => { if (o.artista_id === a.id) o.artista_id = ""; });
-      datos.artistas.splice(i, 1);
-      selArtista = datos.artistas[Math.min(i, datos.artistas.length - 1)]?.id || null;
-      avisar(suyas.length ? `Artista eliminada. Sus ${suyas.length} obras quedaron sin artista.` : "Artista eliminada.");
-      pintarArtistas(); marcarCambios();
+      datos.artistas.splice(datos.artistas.indexOf(a), 1);
+      sel[g] = grupo[k + 1]?.id || grupo[k - 1]?.id || null;
+      avisar(suyas.length ? `Artista eliminado. Sus ${suyas.length} obras quedaron sin artista.` : "Artista eliminado.");
+      pintarGrupo(g); marcarCambios();
     }, suyas.length ? `¿Eliminar? ${suyas.length} obras quedarán sin artista` : null);
   }
 
-  $("nueva-artista").addEventListener("click", () => {
+  function nuevaArtista(g) {
     let n = datos.artistas.length + 1, id;
     do { id = "artista-" + n++; } while (datos.artistas.some(a => a.id === id));
     const a = { id, nombre: "", disciplina: "", descripcion: "", foto: "" };
-    datos.artistas.push(a); selArtista = a.id;
-    pintarArtistas(); marcarCambios(); $("a-nombre").focus();
-  });
+    if (GRUPOS[g].invitado) a.invitado = true;
+    datos.artistas.push(a); sel[g] = a.id;
+    pintarGrupo(g); marcarCambios(); $(GRUPOS[g].p + "-nombre").focus();
+  }
+  $("nueva-artista").addEventListener("click", () => nuevaArtista("miembros"));
+  $("nuevo-invitado").addEventListener("click", () => nuevaArtista("invitados"));
 
   // ---------- exposiciones ----------
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -912,7 +953,7 @@ ${TIPOS_OBRA.map(([k, n]) => `<option value="${k}" ${(o.tipo || "pintura") === k
       t.textContent = x.nombre || "Sin nombre";
       const n = datos.obras.filter(o => o.artista_id === x.id).length;
       m.textContent = `${x.disciplina || "—"} · ${n} obra${n === 1 ? "" : "s"}`;
-      const h = document.querySelector("#ficha-artista h2"); if (h) h.textContent = x.nombre || "Nueva artista";
+      const h = document.querySelector(`[data-nombre-de="${CSS.escape(x.id)}"]`); if (h) h.textContent = x.nombre || (x.invitado ? "Nuevo artista invitado" : "Nueva artista");
     }
   }
   function irAFicha(id) { if (window.matchMedia("(max-width: 820px)").matches) $(id).scrollIntoView({ behavior: "smooth", block: "start" }); }
