@@ -484,6 +484,22 @@
         "obras/obra-29-261210-192346.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-30",
+      "titulo": "Entre peines",
+      "tipo": "escultura",
+      "artista_id": "artista-11",
+      "tecnica": "Caña a presión",
+      "medidas": "53 x 26 x 20",
+      "anio": "",
+      "precio_soles": 600,
+      "disponible": true,
+      "descripcion": "Obra que representa varias estructuras que se asemejan a peines de distinto tipo, esto manifiesta los peines que peinan las cabezas de quienes dirigen los destinos de nuestros países latinoamericanos. ",
+      "imagenes": [
+        "obras/obra-30-261210-192855.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
