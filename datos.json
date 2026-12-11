@@ -468,6 +468,22 @@
         "obras/obra-28-261210-191502.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-29",
+      "titulo": "Yawar Fiesta",
+      "tipo": "escultura",
+      "artista_id": "artista-11",
+      "tecnica": "Caña a presión",
+      "medidas": "32 x 27 x 23 cm.",
+      "anio": "",
+      "precio_soles": 550,
+      "disponible": true,
+      "descripcion": "Inspirada en la obra de José María Arguedas y que en momentos de grandes conflictos sociales en el Perú vividos el año 2022 se ha visto reflejado en esta obra.",
+      "imagenes": [
+        "obras/obra-29-261210-192346.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
