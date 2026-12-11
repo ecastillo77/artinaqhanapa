@@ -452,6 +452,22 @@
         "obras/obra-26-261201-194843.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-28",
+      "titulo": "Guppy",
+      "tipo": "escultura",
+      "artista_id": "artista-11",
+      "tecnica": "Caña a presión",
+      "medidas": "27 x 13 x 18 cm.",
+      "anio": "",
+      "precio_soles": 300,
+      "disponible": true,
+      "descripcion": "Pez de agua dulce que se reproduce rápidamente y se adapta a cualquier tipo de agua con tal de mantener su especie. Es un homenaje al pez criado por el autor en sus inicios como acuicultor por el año 1992. ",
+      "imagenes": [
+        "obras/obra-28-261210-191502.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
