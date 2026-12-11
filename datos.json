@@ -516,6 +516,22 @@
         "obras/obra-31-261210-193223.jpg"
       ],
       "titulo_es_provisional": false
+    },
+    {
+      "id": "obra-32",
+      "titulo": "Hidra de Lerna",
+      "tipo": "escultura",
+      "artista_id": "artista-11",
+      "tecnica": "Caña a presión",
+      "medidas": "20 x 24 x 17 cm.",
+      "anio": "",
+      "precio_soles": 350,
+      "disponible": true,
+      "descripcion": "Obra que representa a un ser mitológico que luchaba con Hércules, La Hidra de Lerna representa a una bestia de la mitología griega y que ha ido  forjando civilizaciones. ",
+      "imagenes": [
+        "obras/obra-32-261210-193439.jpg"
+      ],
+      "titulo_es_provisional": false
     }
   ],
   "musica": "musica/fondo.mp3",
