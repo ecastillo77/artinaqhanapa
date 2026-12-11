@@ -434,8 +434,7 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
             <div class="fila">
               <div class="campo"><label for="o-artista">Artista</label><select id="o-artista" data-campo="artista_id">${opcArt}</select></div>
               <div class="campo"><label for="o-tipo">Tipo</label><select id="o-tipo" data-campo="tipo">
-                <option value="pintura" ${o.tipo === "pintura" ? "selected" : ""}>Pintura</option>
-                <option value="escultura" ${o.tipo === "escultura" ? "selected" : ""}>Escultura</option></select></div>
+${TIPOS_OBRA.map(([k, n]) => `<option value="${k}" ${(o.tipo || "pintura") === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
             </div>
             <div class="fila">
               <div class="campo"><label for="o-tecnica">Técnica</label><input type="text" id="o-tecnica" data-campo="tecnica" value="${esc(o.tecnica)}" placeholder="Óleo sobre lienzo"></div>
@@ -769,6 +768,8 @@ nav.pestanas .cuenta { font-family: var(--f-ficha); font-weight: 400; color: var
   });
 
   // ---------- agenda cultural ----------
+  // Tipos de obra (deben coincidir con TIPOS en index.html)
+  const TIPOS_OBRA = [["pintura", "Pintura"], ["escultura", "Escultura"], ["dibujo", "Dibujo"], ["grabado", "Grabado"], ["textil", "Textil"], ["ensamblaje", "Ensamblaje"], ["mixto", "Mixto"]];
   const CATEGORIAS = [["artes-visuales", "Artes visuales"], ["musica", "Música"], ["teatro", "Teatro"], ["danza", "Danza"], ["cine", "Cine"],
     ["literatura", "Literatura"], ["talleres", "Talleres"], ["festividades", "Fiestas y tradiciones"], ["patrimonio", "Museos y patrimonio"], ["otros", "Otros"]];
   const hoyTexto = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };

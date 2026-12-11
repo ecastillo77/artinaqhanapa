@@ -121,16 +121,13 @@ nav.menu a:hover { color: var(--rojo); }
 section.bloque .envoltura { padding-block: clamp(2.5rem, 5vw, 4rem); }
 .cabecera-bloque { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
 h2 { font: 700 clamp(1.7rem, 3.2vw, 2.5rem)/1.05 var(--f-display); text-transform: uppercase; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
-.filtros { display: flex; gap: .4rem; flex-wrap: wrap; }
-.filtros button { font: 500 .85rem/1 var(--f-texto); padding: .55rem .95rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; }
-.filtros button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
-.filtros .cuenta { font-family: var(--f-ficha); opacity: .7; margin-left: .3rem; }
-.filtro-artista { position: relative; display: inline-flex; align-items: center; }
-.filtro-artista select { appearance: none; -webkit-appearance: none; font: 500 .85rem/1 var(--f-texto); padding: .55rem 2.1rem .55rem .95rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; max-width: 16rem; text-overflow: ellipsis; }
-.filtro-artista::after { content: "▾"; position: absolute; right: .85rem; pointer-events: none; font-size: .8rem; color: inherit; }
-.filtro-artista select:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
-.filtro-artista.activo select { background: var(--tinta); color: #fff; border-color: var(--tinta); }
-.filtro-artista.activo::after { color: #fff; }
+.filtro-artista, .filtro-tipo { position: relative; display: inline-flex; align-items: center; }
+.filtro-artista select, .filtro-tipo select { appearance: none; -webkit-appearance: none; font: 500 .85rem/1 var(--f-texto); padding: .55rem 2.1rem .55rem .95rem; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-suave); cursor: pointer; max-width: 16rem; text-overflow: ellipsis; }
+.filtro-artista::after, .filtro-tipo::after { content: "▾"; position: absolute; right: .85rem; pointer-events: none; font-size: .8rem; color: inherit; }
+.filtro-artista select:focus-visible, .filtro-tipo select:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.filtro-artista.activo select, .filtro-tipo.activo select { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.filtro-artista.activo::after, .filtro-tipo.activo::after { color: #fff; }
+.filtro-artista[hidden], .filtro-tipo[hidden] { display: none; }
 .galeria-vacia { margin: 1.5rem auto; text-align: center; }
 .sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ver-obras-artista { justify-self: start; margin-top: .35rem; font: 600 .78rem/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: var(--rojo); background: none; border: 0; padding: .2rem 0; cursor: pointer; }
@@ -469,7 +466,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
         <h2>Obras</h2>
         <div class="controles">
           <label class="filtro-artista" id="filtro-artista-caja"><span class="sr-solo">Elegir artista</span><select id="filtro-artista"></select></label>
-          <div class="filtros" role="group" aria-label="Filtrar por tipo" id="filtros"></div>
+          <label class="filtro-tipo" id="filtro-tipo-caja"><span class="sr-solo">Elegir tipo de obra</span><select id="filtro-tipo"></select></label>
           <div class="flechas">
             <span class="progreso" id="progreso" aria-live="polite"></span>
             <button class="flecha" type="button" id="car-ant" aria-label="Obra anterior">←</button>
@@ -581,7 +578,12 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pendiente = (txt) => `<span class="pendiente">${txt}</span>`;
   const soles = (n) => "S/ " + Number(n).toLocaleString("es-PE", { minimumFractionDigits: 0 });
-  const TIPOS = { pintura: "Pinturas", escultura: "Esculturas" };
+  // Tipos de obra: [singular, plural]. Deben coincidir con la lista del panel (admin.html).
+  const TIPOS = {
+    pintura: ["Pintura", "Pinturas"], escultura: ["Escultura", "Esculturas"], dibujo: ["Dibujo", "Dibujos"],
+    grabado: ["Grabado", "Grabados"], textil: ["Textil", "Textiles"], ensamblaje: ["Ensamblaje", "Ensamblajes"], mixto: ["Mixto", "Mixtos"]
+  };
+  const tipoDe = (o) => TIPOS[o.tipo] ? o.tipo : "pintura";
 
   fetch("datos.json", { cache: "no-cache" }).then(r => r.json()).then(iniciar).catch(() => {
     $("galeria").innerHTML = '<p class="pendiente">No se pudieron cargar las obras. Revisa que el archivo datos.json esté junto a esta página.</p>';
@@ -606,7 +608,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
 
     const nombreArtista = (o) => artistas[o.artista_id]?.nombre || "";
     // Texto alternativo de cada obra (ayuda a Google Imágenes)
-    const altObra = (o) => [o.titulo, (o.tipo === "escultura" ? "escultura" : "pintura") + (nombreArtista(o) ? " de " + nombreArtista(o).trim() : ""), "colectivo Artina Qhanapa, Tacna"].join(", ");
+    const altObra = (o) => [o.titulo, TIPOS[tipoDe(o)][0].toLowerCase() + (nombreArtista(o) ? " de " + nombreArtista(o).trim() : ""), "colectivo Artina Qhanapa, Tacna"].join(", ");
     const metaCorta = (o) => [nombreArtista(o) || "Artista por confirmar", o.precio_soles ? soles(o.precio_soles) : null].filter(Boolean).join(" · ");
     const num = (o) => "N.º " + String(o.id).replace(/\D/g, "").padStart(2, "0");
 
@@ -619,10 +621,15 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
     // Filtros
     let filtro = "todas", filtroArtista = "";
     const deArtista = (o) => !filtroArtista || o.artista_id === filtroArtista;
-    const cuenta = (t) => obras.filter(o => deArtista(o) && (t === "todas" || o.tipo === t)).length;
-    const tipos = ["todas", ...Object.keys(TIPOS).filter(t => obras.some(o => o.tipo === t))];
+    const cuenta = (t) => obras.filter(o => deArtista(o) && (t === "todas" || tipoDe(o) === t)).length;
+    const tipos = Object.keys(TIPOS).filter(t => obras.some(o => tipoDe(o) === t));
     function pintarFiltros() {
-      $("filtros").innerHTML = tipos.filter(t => t === "todas" || cuenta(t)).map(t => `<button type="button" data-filtro="${t}" aria-pressed="${t === filtro}">${t === "todas" ? "Todas" : TIPOS[t]}<span class="cuenta">${cuenta(t)}</span></button>`).join("");
+      // Combo de tipo: solo los tipos que tienen obras (de la artista elegida, si hay una)
+      $("filtro-tipo").innerHTML = `<option value="todas">Todos los tipos (${cuenta("todas")})</option>` +
+        tipos.filter(t => cuenta(t)).map(t => `<option value="${t}">${TIPOS[t][1]} (${cuenta(t)})</option>`).join("");
+      $("filtro-tipo").value = filtro;
+      $("filtro-tipo-caja").classList.toggle("activo", filtro !== "todas");
+      $("filtro-tipo-caja").hidden = tipos.length < 2;
       $("filtro-artista-caja").classList.toggle("activo", !!filtroArtista);
     }
     // Selector de artista
@@ -638,16 +645,15 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       pintarFiltros(); pintarGaleria(); reiniciarAuto();
     }
     $("filtro-artista").addEventListener("change", (e) => elegirArtista(e.target.value));
-    $("filtros").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-filtro]"); if (!b) return;
-      filtro = b.dataset.filtro; pintarFiltros(); pintarGaleria();
+    $("filtro-tipo").addEventListener("change", (e) => {
+      filtro = e.target.value; pintarFiltros(); pintarGaleria();
       reiniciarAuto();
     });
 
     // Carrusel animado: la obra del centro se destaca, avanza sola y se pausa al interactuar
     const gal = $("galeria");
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const visibles = () => obras.filter(o => deArtista(o) && (filtro === "todas" || o.tipo === filtro));
+    const visibles = () => obras.filter(o => deArtista(o) && (filtro === "todas" || tipoDe(o) === filtro));
     const items = () => [...gal.querySelectorAll(".obra")];
     let activa = 0, pausado = false, usuarioPauso = false, enVista = true;
 
@@ -765,7 +771,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
 
     // Fondo animado: las pinturas se alternan detrás de la página
     (function fondoAnimado() {
-      const pinturas = obras.filter(o => o.tipo !== "escultura" && o.imagenes && o.imagenes[0]);
+      const pinturas = obras.filter(o => !["escultura", "ensamblaje"].includes(o.tipo) && o.imagenes && o.imagenes[0]);
       if (!pinturas.length) return;
       const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const cont = $("fondo");
@@ -1167,7 +1173,7 @@ dialog.visor-rs::backdrop { background: rgba(14,12,11,.85); }
       actual = id;
       const fim = $("ficha-img"); fim.style.animation = "none"; void fim.offsetWidth; fim.style.animation = "";
       $("ficha-img").src = o.imagenes[0]; $("ficha-img").alt = altObra(o);
-      $("ficha-num").textContent = num(o) + " · " + (o.tipo === "escultura" ? "Escultura" : "Pintura");
+      $("ficha-num").textContent = num(o) + " · " + TIPOS[tipoDe(o)][0];
       $("ficha-titulo").textContent = o.titulo;
       $("ficha-descr").textContent = o.descripcion || "";
       const filas = [
