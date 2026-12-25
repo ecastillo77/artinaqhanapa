@@ -748,6 +748,26 @@
       "organizador": "Escuela de Marinera y Danzas Magia y Tradición",
       "publico": "Todo público",
       "descripcion": "Concurso institucional de marinera norteña y clausura del año de la escuela Magia y Tradición."
+    },
+    {
+      "id": "auto-2026-12-casa-del-mojinete",
+      "titulo": "Exposición «La Casa del Mojinete»",
+      "categoria": "artes-visuales",
+      "fecha_inicio": "2026-12-07",
+      "fecha_fin": "2027-01-08",
+      "hora": "Lunes a viernes, 9:00 a 20:00",
+      "lugar": "Museo Taller de Arte Popular «La Casa del Mojinete»",
+      "direccion": "Asoc. Las Américas II, Tacna",
+      "mapa": "",
+      "precio": "Consultar",
+      "entradas": "",
+      "organizador": "La Casa del Mojinete",
+      "publico": "Todo público",
+      "descripcion": "Muestra navideña de arte popular en el museo taller La Casa del Mojinete. Parte del programa de Navidad en Tacna difundido por PromPerú.",
+      "imagen": "",
+      "destacado": false,
+      "fuente": "https://www.ytuqueplanes.com/imagenes/images/files/Programa_dic26_tacna_navidad.pdf",
+      "auto": true
     }
   ],
   "responsabilidad": [
